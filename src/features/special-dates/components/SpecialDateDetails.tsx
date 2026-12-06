@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Sparkles } from "lucide-react";
-import { cn, formatLocaleDate } from "@/lib/utils";
+import { X, ArrowRight } from "lucide-react";
+import { formatLocaleDate } from "@/lib/utils";
 import { useTimeEcho } from "@/lib/context/TimeEchoContext";
-import { SpecialDateItem, SpecialDatePrompt } from "@/types/timeecho";
+import { SpecialDateItem } from "@/types/timeecho";
 import { SpecialDateIllustration } from "./SpecialDateIllustration";
 import { SpecialDatePrompts } from "./SpecialDatePrompts";
 
@@ -14,36 +15,14 @@ export interface SpecialDateDetailsProps {
   specialDate: SpecialDateItem | null;
   isOpen: boolean;
   onClose: () => void;
-  onUsePrompts: (
-    specialDate: SpecialDateItem,
-    selectedPrompts: SpecialDatePrompt[],
-  ) => void;
-  initialSelectedSlugs?: string[];
 }
 
 export function SpecialDateDetails({
   specialDate,
   isOpen,
   onClose,
-  onUsePrompts,
-  initialSelectedSlugs,
 }: SpecialDateDetailsProps) {
   const { locale, t } = useTimeEcho();
-  const [selectedSlugs, setSelectedSlugs] = useState<Set<string>>(
-    () => new Set(initialSelectedSlugs || []),
-  );
-
-  useEffect(() => {
-    if (!specialDate || !isOpen) return;
-    if (initialSelectedSlugs && initialSelectedSlugs.length > 0) {
-      setSelectedSlugs(new Set(initialSelectedSlugs));
-    } else {
-      // Pre-select the first 2 prompts so the user immediately sees how multi-select works
-      setSelectedSlugs(
-        new Set(specialDate.prompts.slice(0, 2).map((p) => p.slug)),
-      );
-    }
-  }, [specialDate, isOpen, initialSelectedSlugs]);
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
@@ -59,34 +38,6 @@ export function SpecialDateDetails({
   }, [isOpen, handleKeyDown]);
 
   if (typeof document === "undefined") return null;
-
-  const togglePrompt = (slug: string) => {
-    setSelectedSlugs((prev) => {
-      const next = new Set(prev);
-      if (next.has(slug)) {
-        next.delete(slug);
-      } else {
-        next.add(slug);
-      }
-      return next;
-    });
-  };
-
-  const handleSelectAll = () => {
-    if (!specialDate) return;
-    setSelectedSlugs(new Set(specialDate.prompts.map((p) => p.slug)));
-  };
-
-  const handleClearAll = () => {
-    setSelectedSlugs(new Set());
-  };
-
-  const handleApply = () => {
-    if (!specialDate || selectedSlugs.size === 0) return;
-    const chosen = specialDate.prompts.filter((p) => selectedSlugs.has(p.slug));
-    onUsePrompts(specialDate, chosen);
-    onClose();
-  };
 
   const formattedDate = specialDate
     ? formatLocaleDate(`${specialDate.occurrenceDate}T12:00:00`, locale)
@@ -166,13 +117,7 @@ export function SpecialDateDetails({
                 </p>
               </div>
 
-              <SpecialDatePrompts
-                prompts={specialDate.prompts}
-                selectedSlugs={selectedSlugs}
-                onTogglePrompt={togglePrompt}
-                onSelectAll={handleSelectAll}
-                onClearAll={handleClearAll}
-              />
+              <SpecialDatePrompts prompts={specialDate.prompts} />
             </div>
 
             <div className="border-t border-crease bg-manila/40 px-5 sm:px-6 py-4 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5">
@@ -183,24 +128,18 @@ export function SpecialDateDetails({
               >
                 {t("specialDates.closeModal")}
               </button>
-              <button
-                type="button"
-                onClick={handleApply}
-                disabled={selectedSlugs.size === 0}
-                className={cn(
-                  "px-5 py-2.5 min-h-[44px] rounded-xs bg-wax hover:bg-wax-hover text-on-wax text-xs font-letter font-semibold uppercase tracking-widest inline-flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer",
-                  selectedSlugs.size === 0 && "opacity-45 cursor-not-allowed",
-                )}
+              <Link
+                href={`/special-dates/${specialDate.slug}`}
+                onClick={onClose}
+                className="px-5 py-2.5 min-h-[44px] rounded-xs bg-wax hover:bg-wax-hover text-on-wax text-xs font-letter font-semibold uppercase tracking-widest inline-flex items-center justify-center gap-2 shadow-xs transition-colors"
               >
-                <Sparkles size={14} />
                 <span>
-                  {selectedSlugs.size > 0
-                    ? t("specialDates.usePromptsCount", {
-                        count: selectedSlugs.size,
-                      })
-                    : t("specialDates.usePrompts")}
+                  {t("specialDates.writeLetterCta", {
+                    title: specialDate.title,
+                  })}
                 </span>
-              </button>
+                <ArrowRight size={14} />
+              </Link>
             </div>
           </motion.div>
         </div>

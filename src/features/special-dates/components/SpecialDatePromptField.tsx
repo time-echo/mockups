@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { X, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTimeEcho } from "@/lib/context/TimeEchoContext";
 import { Slider } from "@/components/ui/Slider";
@@ -13,7 +13,6 @@ export interface SpecialDatePromptFieldProps {
   index: number;
   value: PromptAnswerDraftValue;
   onChange: (value: PromptAnswerDraftValue) => void;
-  onRemove: () => void;
 }
 
 export function SpecialDatePromptField({
@@ -21,7 +20,6 @@ export function SpecialDatePromptField({
   index,
   value,
   onChange,
-  onRemove,
 }: SpecialDatePromptFieldProps) {
   const { t } = useTimeEcho();
   const fieldId = `sd-prompt-${prompt.slug}`;
@@ -226,16 +224,6 @@ export function SpecialDatePromptField({
             {prompt.question}
           </label>
         </div>
-
-        <button
-          type="button"
-          onClick={onRemove}
-          aria-label={t("specialDates.removePrompt")}
-          title={t("specialDates.removePrompt")}
-          className="p-1.5 rounded-xs text-foreground-muted hover:text-wax hover:bg-manila/60 transition-colors cursor-pointer shrink-0"
-        >
-          <X size={14} />
-        </button>
       </div>
 
       {renderControl()}

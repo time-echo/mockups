@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { ArrowRight, Check } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { cn, formatLocaleDate } from "@/lib/utils";
 import { useTimeEcho } from "@/lib/context/TimeEchoContext";
 import { SpecialDateItem } from "@/types/timeecho";
@@ -12,15 +13,11 @@ import {
 
 export interface SpecialDateCardProps {
   specialDate: SpecialDateItem;
-  onSelect: (specialDate: SpecialDateItem) => void;
-  isSelected?: boolean;
   className?: string;
 }
 
 export function SpecialDateCard({
   specialDate,
-  onSelect,
-  isSelected = false,
   className,
 }: SpecialDateCardProps) {
   const { locale, t } = useTimeEcho();
@@ -31,15 +28,10 @@ export function SpecialDateCard({
   );
 
   return (
-    <button
-      type="button"
-      onClick={() => onSelect(specialDate)}
-      aria-pressed={isSelected}
+    <Link
+      href={`/special-dates/${specialDate.slug}`}
       className={cn(
-        "paper-sheet rounded-md p-4 sm:p-5 border text-left flex flex-col justify-between gap-4 transition-all cursor-pointer group focus:outline-none min-w-[235px] sm:min-w-[250px] lg:min-w-0 snap-start",
-        isSelected
-          ? "border-wax ring-1 ring-wax/25 shadow-sm -translate-y-0.5"
-          : "border-crease hover:border-wax/60 hover:-translate-y-0.5 hover:shadow-sm",
+        "paper-sheet rounded-md p-4 sm:p-5 border border-crease hover:border-wax/60 hover:-translate-y-0.5 hover:shadow-sm text-left flex flex-col justify-between gap-4 transition-all group focus:outline-none focus-visible:border-wax min-w-[235px] sm:min-w-[250px] lg:min-w-0 snap-start",
         className,
       )}
     >
@@ -54,11 +46,6 @@ export function SpecialDateCard({
             illustrationKey={specialDate.illustrationKey}
             className="w-14 h-14 transition-transform duration-200 group-hover:scale-105"
           />
-          {isSelected && (
-            <span className="absolute top-2 right-2 w-5 h-5 rounded-full bg-wax text-on-wax flex items-center justify-center shadow-2xs">
-              <Check size={11} strokeWidth={3} />
-            </span>
-          )}
         </div>
 
         <div className="space-y-1.5">
@@ -66,14 +53,7 @@ export function SpecialDateCard({
             {formattedDate}
           </span>
 
-          <h3
-            className={cn(
-              "font-serif-editorial text-lg font-semibold leading-snug pt-0.5 transition-colors",
-              isSelected
-                ? "text-wax"
-                : "text-foreground group-hover:text-wax",
-            )}
-          >
+          <h3 className="font-serif-editorial text-lg font-semibold leading-snug pt-0.5 text-foreground group-hover:text-wax transition-colors">
             {specialDate.title}
           </h3>
 
@@ -84,25 +64,14 @@ export function SpecialDateCard({
       </div>
 
       <div className="pt-3 border-t border-dashed border-crease flex items-center justify-between gap-2 w-full text-[11px] font-letter">
-        <span
-          className={cn(
-            "inline-flex items-center gap-1.5 uppercase tracking-wider font-semibold transition-colors",
-            isSelected
-              ? "text-wax"
-              : "text-ink group-hover:text-wax",
-          )}
-        >
-          <span>
-            {isSelected
-              ? t("specialDates.viewingCta")
-              : t("specialDates.exploreCta")}
-          </span>
+        <span className="inline-flex items-center gap-1.5 uppercase tracking-wider font-semibold text-ink group-hover:text-wax transition-colors">
+          <span>{t("specialDates.writeCardCta")}</span>
           <ArrowRight
             size={12}
             className="transition-transform group-hover:translate-x-0.5"
           />
         </span>
       </div>
-    </button>
+    </Link>
   );
 }
