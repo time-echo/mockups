@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import React from "react";
 import { AppShell } from "@/components/layout/AppShell";
 import HomePage from "@/app/page";
+import SpecialDateLandingPage from "@/app/special-dates/[slug]/page";
 import NewLetterPage from "@/app/letters/new/page";
 import LetterDetailPage from "@/app/letters/[id]/page";
 import DashboardPage from "@/app/dashboard/page";
@@ -33,6 +34,75 @@ export const Landing_V2: Story = {
     nextjs: {
       navigation: {
         pathname: "/",
+      },
+    },
+  },
+};
+
+const newYearsDayParams = Promise.resolve({ slug: "new-years-day" });
+const mothersDayParams = Promise.resolve({ slug: "mothers-day" });
+const christmasParams = Promise.resolve({ slug: "christmas" });
+const valentinesDayParams = Promise.resolve({ slug: "valentines-day" });
+
+export const SpecialDate_NewYearsDay: Story = {
+  name: "SpecialDate-NewYearsDay",
+  render: () => (
+    <AppShell>
+      <SpecialDateLandingPage params={newYearsDayParams} />
+    </AppShell>
+  ),
+  parameters: {
+    nextjs: {
+      navigation: {
+        pathname: "/special-dates/new-years-day",
+      },
+    },
+  },
+};
+
+export const SpecialDate_MothersDay: Story = {
+  name: "SpecialDate-MothersDay",
+  render: () => (
+    <AppShell>
+      <SpecialDateLandingPage params={mothersDayParams} />
+    </AppShell>
+  ),
+  parameters: {
+    nextjs: {
+      navigation: {
+        pathname: "/special-dates/mothers-day",
+      },
+    },
+  },
+};
+
+export const SpecialDate_Christmas: Story = {
+  name: "SpecialDate-Christmas",
+  render: () => (
+    <AppShell>
+      <SpecialDateLandingPage params={christmasParams} />
+    </AppShell>
+  ),
+  parameters: {
+    nextjs: {
+      navigation: {
+        pathname: "/special-dates/christmas",
+      },
+    },
+  },
+};
+
+export const SpecialDate_ValentinesDay: Story = {
+  name: "SpecialDate-ValentinesDay",
+  render: () => (
+    <AppShell>
+      <SpecialDateLandingPage params={valentinesDayParams} />
+    </AppShell>
+  ),
+  parameters: {
+    nextjs: {
+      navigation: {
+        pathname: "/special-dates/valentines-day",
       },
     },
   },
