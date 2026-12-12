@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useTimeEcho } from "@/lib/context/TimeEchoContext";
-import { PredictionCategory } from "@/types/timeecho";
+import { PredictionCategory, SpecialDateItem } from "@/types/timeecho";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -30,7 +30,11 @@ import {
 } from "@/features/capsules";
 import { SpecialDatesSection } from "@/features/special-dates";
 
-export default function HomePage() {
+export interface HomePageProps {
+  onSelectSpecialDate?: (specialDate: SpecialDateItem) => void;
+}
+
+export default function HomePage({ onSelectSpecialDate }: HomePageProps = {}) {
   const router = useRouter();
   const { locale, createCapsule, t } = useTimeEcho();
 
@@ -746,7 +750,7 @@ export default function HomePage() {
 
       <SocialProof />
 
-      <SpecialDatesSection />
+      <SpecialDatesSection onSelectSpecialDate={onSelectSpecialDate} />
 
       <section className="space-y-10">
         <div className="text-center space-y-2">

@@ -13,23 +13,30 @@ import {
 
 export interface SpecialDateCardProps {
   specialDate: SpecialDateItem;
+  onSelect?: (specialDate: SpecialDateItem) => void;
   className?: string;
 }
 
 export function SpecialDateCard({
   specialDate,
+  onSelect,
   className,
 }: SpecialDateCardProps) {
   const { locale, t } = useTimeEcho();
 
-  const formattedDate = formatLocaleDate(
-    `${specialDate.occurrenceDate}T12:00:00`,
-    locale,
-  );
+  const formattedDate = specialDate.occurrenceDate
+    ? formatLocaleDate(`${specialDate.occurrenceDate}T12:00:00`, locale)
+    : t("specialDates.anyDate");
 
   return (
     <Link
       href={`/special-dates/${specialDate.slug}`}
+      onClick={(e) => {
+        if (onSelect) {
+          e.preventDefault();
+          onSelect(specialDate);
+        }
+      }}
       className={cn(
         "paper-sheet rounded-md p-4 sm:p-5 border border-crease hover:border-wax/60 hover:-translate-y-0.5 hover:shadow-sm text-left flex flex-col justify-between gap-4 transition-all group focus:outline-none focus-visible:border-wax min-w-[235px] sm:min-w-[250px] lg:min-w-0 snap-start",
         className,
@@ -39,11 +46,11 @@ export function SpecialDateCard({
         <div
           className={cn(
             "w-full h-24 rounded-sm border flex items-center justify-center relative overflow-hidden transition-colors",
-            getIllustrationBackdropClass(specialDate.illustrationKey),
+            getIllustrationBackdropClass(specialDate.slug),
           )}
         >
           <SpecialDateIllustration
-            illustrationKey={specialDate.illustrationKey}
+            iconSvg={specialDate.iconSvg}
             className="w-14 h-14 transition-transform duration-200 group-hover:scale-105"
           />
         </div>

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import React from "react";
+import React, { useState } from "react";
 import { AppShell } from "@/components/layout/AppShell";
 import HomePage from "@/app/page";
 import SpecialDateLandingPage from "@/app/special-dates/[slug]/page";
@@ -23,13 +23,85 @@ export default meta;
 
 type Story = StoryObj;
 
+const slugParamsCache = new Map<string, Promise<{ slug: string }>>();
+function getSlugParams(slug: string): Promise<{ slug: string }> {
+  let promise = slugParamsCache.get(slug);
+  if (!promise) {
+    promise = Promise.resolve({ slug });
+    slugParamsCache.set(slug, promise);
+  }
+  return promise;
+}
+
+function InteractiveLandingFrame() {
+  const [activeSpecialDateSlug, setActiveSpecialDateSlug] = useState<
+    string | null
+  >(null);
+
+  const openSpecialDate = (slug: string) => {
+    setActiveSpecialDateSlug(slug);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const backToHome = () => {
+    setActiveSpecialDateSlug(null);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  return (
+    <AppShell>
+      {activeSpecialDateSlug ? (
+        <SpecialDateLandingPage
+          key={activeSpecialDateSlug}
+          params={getSlugParams(activeSpecialDateSlug)}
+          onBackToHome={backToHome}
+          onSelectSpecialDate={(item) => openSpecialDate(item.slug)}
+        />
+      ) : (
+        <HomePage onSelectSpecialDate={(item) => openSpecialDate(item.slug)} />
+      )}
+    </AppShell>
+  );
+}
+
+function InteractiveSpecialDateFrame({ initialSlug }: { initialSlug: string }) {
+  const [activeSlug, setActiveSlug] = useState<string | null>(initialSlug);
+
+  const openSpecialDate = (slug: string) => {
+    setActiveSlug(slug);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  return (
+    <AppShell>
+      {activeSlug ? (
+        <SpecialDateLandingPage
+          key={activeSlug}
+          params={getSlugParams(activeSlug)}
+          onBackToHome={() => {
+            setActiveSlug(null);
+            if (typeof window !== "undefined") {
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+          }}
+          onSelectSpecialDate={(item) => openSpecialDate(item.slug)}
+        />
+      ) : (
+        <HomePage onSelectSpecialDate={(item) => openSpecialDate(item.slug)} />
+      )}
+    </AppShell>
+  );
+}
+
 export const Landing_V2: Story = {
   name: "Landing-V2",
-  render: () => (
-    <AppShell>
-      <HomePage />
-    </AppShell>
-  ),
+  render: () => <InteractiveLandingFrame />,
   parameters: {
     nextjs: {
       navigation: {
@@ -39,18 +111,9 @@ export const Landing_V2: Story = {
   },
 };
 
-const newYearsDayParams = Promise.resolve({ slug: "new-years-day" });
-const mothersDayParams = Promise.resolve({ slug: "mothers-day" });
-const christmasParams = Promise.resolve({ slug: "christmas" });
-const valentinesDayParams = Promise.resolve({ slug: "valentines-day" });
-
 export const SpecialDate_NewYearsDay: Story = {
   name: "SpecialDate-NewYearsDay",
-  render: () => (
-    <AppShell>
-      <SpecialDateLandingPage params={newYearsDayParams} />
-    </AppShell>
-  ),
+  render: () => <InteractiveSpecialDateFrame initialSlug="new-years-day" />,
   parameters: {
     nextjs: {
       navigation: {
@@ -62,11 +125,7 @@ export const SpecialDate_NewYearsDay: Story = {
 
 export const SpecialDate_MothersDay: Story = {
   name: "SpecialDate-MothersDay",
-  render: () => (
-    <AppShell>
-      <SpecialDateLandingPage params={mothersDayParams} />
-    </AppShell>
-  ),
+  render: () => <InteractiveSpecialDateFrame initialSlug="mothers-day" />,
   parameters: {
     nextjs: {
       navigation: {
@@ -76,13 +135,21 @@ export const SpecialDate_MothersDay: Story = {
   },
 };
 
+export const SpecialDate_Anniversary: Story = {
+  name: "SpecialDate-Anniversary",
+  render: () => <InteractiveSpecialDateFrame initialSlug="anniversary" />,
+  parameters: {
+    nextjs: {
+      navigation: {
+        pathname: "/special-dates/anniversary",
+      },
+    },
+  },
+};
+
 export const SpecialDate_Christmas: Story = {
   name: "SpecialDate-Christmas",
-  render: () => (
-    <AppShell>
-      <SpecialDateLandingPage params={christmasParams} />
-    </AppShell>
-  ),
+  render: () => <InteractiveSpecialDateFrame initialSlug="christmas" />,
   parameters: {
     nextjs: {
       navigation: {
@@ -94,11 +161,7 @@ export const SpecialDate_Christmas: Story = {
 
 export const SpecialDate_ValentinesDay: Story = {
   name: "SpecialDate-ValentinesDay",
-  render: () => (
-    <AppShell>
-      <SpecialDateLandingPage params={valentinesDayParams} />
-    </AppShell>
-  ),
+  render: () => <InteractiveSpecialDateFrame initialSlug="valentines-day" />,
   parameters: {
     nextjs: {
       navigation: {
@@ -126,6 +189,9 @@ export const Composer_Full: Story = {
 
 const sealedLetterParams = Promise.resolve({ id: "capsule-unlocked-2024" });
 const openedLetterParams = Promise.resolve({ id: "capsule-revealed-2023" });
+const openedSpecialDateLetterParams = Promise.resolve({
+  id: "capsule-christmas-2025",
+});
 
 export const Letter_Sealed: Story = {
   name: "Letter-Sealed",
@@ -154,6 +220,22 @@ export const Letter_Opened: Story = {
     nextjs: {
       navigation: {
         pathname: "/letters/capsule-revealed-2023",
+      },
+    },
+  },
+};
+
+export const Letter_Opened_SpecialDate: Story = {
+  name: "Letter-Opened-SpecialDate",
+  render: () => (
+    <AppShell>
+      <LetterDetailPage params={openedSpecialDateLetterParams} />
+    </AppShell>
+  ),
+  parameters: {
+    nextjs: {
+      navigation: {
+        pathname: "/letters/capsule-christmas-2025",
       },
     },
   },

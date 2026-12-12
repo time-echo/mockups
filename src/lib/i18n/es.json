@@ -1585,6 +1585,7 @@
     "writeCardCta": "Escribir carta",
     "exploreCta": "Explorar preguntas",
     "viewingCta": "Seleccionada",
+    "anyDate": "Cualquier día del año",
     "today": "Hoy",
     "ongoing": "En temporada",
     "inDays": "En {days} días",
@@ -1623,5 +1624,21 @@
     "revealHeading": "Reflexiones de Fecha Especial",
     "revealSubtitle": "Preguntas guía que respondiste para {title} al sellar esta carta.",
     "revealSubtitleGeneric": "Preguntas guía que respondiste al sellar esta carta."
+  },
+  "noteFromToday": {
+    "badge": "P.D. — REFLEXIÓN OPCIONAL",
+    "title": "Nota de hoy",
+    "subtitle": "Agrega una breve reflexión sobre cómo te sentiste al leer esta carta hoy. Se guarda cifrada y en privado junto a tu carta.",
+    "placeholder": "Escribe una breve posdata de hoy: qué te sorprendió, qué sigue igual o cómo te sientes al leer esto ahora...",
+    "save": "Guardar nota",
+    "saving": "Guardando...",
+    "edit": "Editar",
+    "remove": "Quitar",
+    "cancel": "Cancelar",
+    "saved": "Nota guardada en privado.",
+    "cleared": "Nota eliminada.",
+    "saveError": "No pudimos guardar tu nota. Intenta de nuevo.",
+    "updatedOn": "Agregada el {date}",
+    "charCount": "{count} / {max}"
   }
 }

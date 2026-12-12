@@ -105,6 +105,9 @@ export interface Letter {
   specialDate?: LetterSpecialDateSummary | null;
   /** Structured answers to Special Date prompts */
   promptAnswers?: LetterPromptAnswer[];
+  /** Optional reflection note added after opening the letter */
+  noteFromToday?: string | null;
+  noteFromTodayUpdatedAt?: string | null;
 }
 
 export type SpecialDateCategory =
@@ -149,13 +152,14 @@ export interface SpecialDateItem {
   slug: string;
   title: string;
   description: string;
+  letterPlaceholder: string;
   category: SpecialDateCategory;
-  illustrationKey: string;
+  iconSvg: string;
   countryCode?: string | null;
-  occurrenceDate: string;
-  endDate?: string | null;
-  daysUntil: number;
-  isOngoing: boolean;
+  defaultMonth: number | null;
+  defaultDay: number | null;
+  occurrenceDate: string | null;
+  daysUntil: number | null;
   promptsCount: number;
   position: number;
   prompts: SpecialDatePrompt[];
@@ -165,7 +169,7 @@ export interface LetterSpecialDateSummary {
   slug: string;
   title: string;
   category: SpecialDateCategory;
-  illustrationKey: string;
+  iconSvg: string;
 }
 
 export type PromptAnswerPayload =

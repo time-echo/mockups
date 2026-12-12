@@ -1585,6 +1585,7 @@
     "writeCardCta": "Write letter",
     "exploreCta": "Explore questions",
     "viewingCta": "Selected",
+    "anyDate": "Any day of the year",
     "today": "Today",
     "ongoing": "In season now",
     "inDays": "In {days} days",
@@ -1623,5 +1624,21 @@
     "revealHeading": "Special Date Reflections",
     "revealSubtitle": "Guided questions you answered for {title} when sealing this letter.",
     "revealSubtitleGeneric": "Guided questions you answered when sealing this letter."
+  },
+  "noteFromToday": {
+    "badge": "P.S. — OPTIONAL REFLECTION",
+    "title": "Note from today",
+    "subtitle": "Add a short reflection on how it felt to read this letter today. Saved privately and encrypted alongside your letter.",
+    "placeholder": "Write a brief P.S. from today — what surprised you, what stayed the same, or how you feel reading this now...",
+    "save": "Save note",
+    "saving": "Saving...",
+    "edit": "Edit",
+    "remove": "Remove",
+    "cancel": "Cancel",
+    "saved": "Note saved privately.",
+    "cleared": "Note removed.",
+    "saveError": "Could not save your note. Please try again.",
+    "updatedOn": "Added on {date}",
+    "charCount": "{count} / {max}"
   }
 }

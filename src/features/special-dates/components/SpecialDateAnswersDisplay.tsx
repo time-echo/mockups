@@ -43,7 +43,7 @@ export function SpecialDateAnswersDisplay({
         {specialDate && (
           <div className="w-11 h-11 rounded-xs paper-sheet border border-crease flex items-center justify-center shrink-0">
             <SpecialDateIllustration
-              illustrationKey={specialDate.illustrationKey}
+              iconSvg={specialDate.iconSvg}
               className="w-8 h-8 text-wax"
             />
           </div>

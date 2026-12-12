@@ -10,11 +10,17 @@ const FEATURED_SLUGS = [
   "new-years-day",
   "valentines-day",
   "mothers-day",
-  "graduation-season",
+  "anniversary",
   "christmas",
 ];
 
-export function SpecialDatesSection() {
+export interface SpecialDatesSectionProps {
+  onSelectSpecialDate?: (specialDate: SpecialDateItem) => void;
+}
+
+export function SpecialDatesSection({
+  onSelectSpecialDate,
+}: SpecialDatesSectionProps = {}) {
   const { locale, t } = useTimeEcho();
 
   const featuredDates = useMemo(() => {
@@ -48,7 +54,11 @@ export function SpecialDatesSection() {
       {/* 2. Upcoming Dates Cards Row */}
       <div className="flex gap-4 overflow-x-auto pb-2 snap-x snap-mandatory lg:grid lg:grid-cols-5 lg:overflow-visible lg:pb-0">
         {featuredDates.map((item) => (
-          <SpecialDateCard key={item.slug} specialDate={item} />
+          <SpecialDateCard
+            key={item.slug}
+            specialDate={item}
+            onSelect={onSelectSpecialDate}
+          />
         ))}
       </div>
     </section>

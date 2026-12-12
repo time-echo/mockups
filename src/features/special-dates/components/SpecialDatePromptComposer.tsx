@@ -35,7 +35,7 @@ export function SpecialDatePromptComposer({
       <div className="flex items-start gap-3 border-b border-manila-border pb-3 min-w-0">
         <div className="w-10 h-10 rounded-xs paper-sheet border border-crease flex items-center justify-center shrink-0">
           <SpecialDateIllustration
-            illustrationKey={specialDate.illustrationKey}
+            iconSvg={specialDate.iconSvg}
             className="w-7 h-7 text-wax"
           />
         </div>

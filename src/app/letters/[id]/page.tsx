@@ -18,6 +18,8 @@ import {
 } from "lucide-react";
 import { cn, formatLocaleDate } from "@/lib/utils";
 import { Stamp, DEFAULT_STAMP_ID } from "@/components/stamps";
+import { SpecialDateAnswersDisplay } from "@/features/special-dates";
+import { NoteFromTodayCard } from "@/features/capsules";
 
 interface LetterPageProps {
   params: Promise<{ id: string }>;
@@ -119,8 +121,10 @@ export default function LetterDetailPage({ params }: LetterPageProps) {
     );
   }
 
+  const isSpecialDateLetter = Boolean(letter.specialDate);
   const isLocked = letter.status === "pending";
   const isDeliveredNotRevealed =
+    !isSpecialDateLetter &&
     (letter.status === "delivered" || letter.status === "opened") &&
     letter.revealHappiness == null &&
     !letter.isWaxBroken;
@@ -606,8 +610,20 @@ export default function LetterDetailPage({ params }: LetterPageProps) {
           </div>
         </div>
       )}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-8 space-y-6">
+      <div
+        className={cn(
+          "grid grid-cols-1 gap-8 items-start",
+          !isSpecialDateLetter && "lg:grid-cols-12",
+        )}
+      >
+        <div
+          className={cn(
+            "space-y-6",
+            isSpecialDateLetter
+              ? "max-w-4xl mx-auto w-full"
+              : "lg:col-span-8",
+          )}
+        >
           <div className="paper-sheet rounded-xs p-6 sm:p-10 space-y-6 border border-crease">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-crease pb-4 text-xs font-letter">
               <div className="space-y-4">
@@ -675,7 +691,7 @@ export default function LetterDetailPage({ params }: LetterPageProps) {
             </div>
           </div>
 
-          {predictions.length > 0 && (
+          {!isSpecialDateLetter && predictions.length > 0 && (
             <div className="archival-folder rounded-xs p-6 sm:p-8 space-y-5 border border-manila-border">
               <div className="border-b border-manila-border pb-3">
                 <h2 className="font-serif-editorial text-xl font-semibold text-foreground">
@@ -739,11 +755,25 @@ export default function LetterDetailPage({ params }: LetterPageProps) {
               </div>
             </div>
           )}
+
+          {letter.promptAnswers && letter.promptAnswers.length > 0 && (
+            <SpecialDateAnswersDisplay
+              specialDate={letter.specialDate}
+              promptAnswers={letter.promptAnswers}
+            />
+          )}
+
+          <NoteFromTodayCard
+            key={letter.id}
+            letter={letter}
+            onSaved={setLocalLetter}
+          />
         </div>
 
         {/* Right Column: Score Dial & Emotional Evolution */}
-        <div className="lg:col-span-4 space-y-6">
-          {/* Prediction Score Card */}
+        {!isSpecialDateLetter && (
+          <div className="lg:col-span-4 space-y-6">
+            {/* Prediction Score Card */}
           <div className="paper-sheet rounded-xs p-6 space-y-4 text-center border border-crease">
             <div className="border-b border-crease pb-2.5">
               <h3 className="font-serif-editorial text-lg font-semibold text-foreground">
@@ -897,7 +927,8 @@ export default function LetterDetailPage({ params }: LetterPageProps) {
               </div>
             </div>
           </div>
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );
