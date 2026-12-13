@@ -242,7 +242,6 @@ class MockApiStore {
     const updated: Letter = {
       ...this.letters[index],
       note: trimmed,
-      noteUpdatedAt: trimmed ? nowIso : null,
       updatedAt: nowIso,
     };
 
