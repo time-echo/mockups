@@ -7,10 +7,23 @@ import { ArchivalAccordion } from "@/components/ui/ArchivalAccordion";
 import { ArchivalLoader } from "@/components/ui/ArchivalLoader";
 import { ArchivalDatePicker } from "@/components/ui/ArchivalDatePicker";
 import { useTimeEcho } from "@/lib/context/TimeEchoContext";
-import { Letter, PredictionCategory } from "@/types/timeecho";
+import {
+  Letter,
+  PredictionCategory,
+  SpecialDateItem,
+} from "@/types/timeecho";
 import { Calendar, Mail, AlertCircle, Sparkles } from "lucide-react";
 import { cn, formatLocaleDate } from "@/lib/utils";
 import { Stamp, StampPickerModal } from "@/components/stamps";
+import {
+  SpecialDateIllustration,
+  SpecialDatePromptComposer,
+  getIllustrationBackdropClass,
+  getInitialDraftForPrompts,
+  buildStructuredPromptAnswers,
+  PromptAnswerDraftMap,
+  PromptAnswerDraftValue,
+} from "@/features/special-dates";
 import { InspirationPromptLabel } from "./InspirationPromptLabel";
 import {
   getInspirationBySlug,
@@ -24,6 +37,7 @@ export interface LetterComposerFormProps {
   className?: string;
   defaultHorizon?: HorizonPreset;
   isAuthenticated?: boolean;
+  specialDate?: SpecialDateItem | null;
 }
 
 export function LetterComposerForm({
@@ -32,9 +46,19 @@ export function LetterComposerForm({
   className,
   defaultHorizon,
   isAuthenticated = false,
+  specialDate = null,
 }: LetterComposerFormProps) {
   const router = useRouter();
   const { t, locale } = useTimeEcho();
+
+  const minDate = React.useMemo(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 3);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }, []);
 
   const presets: Array<{ id: HorizonPreset; label: string }> = [
     { id: "6m", label: t("letters.six_months") },
@@ -43,6 +67,21 @@ export function LetterComposerForm({
     { id: "5y", label: t("letters.five_years") },
     { id: "custom", label: t("letters.custom_date") },
   ];
+
+  const initialComposerValues = React.useMemo(() => {
+    if (specialDate) {
+      const scheduledAt =
+        specialDate.occurrenceDate && specialDate.occurrenceDate >= minDate
+          ? specialDate.occurrenceDate
+          : minDate;
+      return {
+        title: specialDate.title,
+        horizonPreset: "custom" as HorizonPreset,
+        scheduledAt,
+      };
+    }
+    return defaultHorizon ? { horizonPreset: defaultHorizon } : undefined;
+  }, [specialDate, minDate, defaultHorizon]);
 
   const {
     form,
@@ -56,19 +95,18 @@ export function LetterComposerForm({
     isSealing,
     error,
     submitLetter,
-  } = useLetterComposer(
-    defaultHorizon ? { horizonPreset: defaultHorizon } : undefined,
-    { isAuthenticated },
+  } = useLetterComposer(initialComposerValues, { isAuthenticated });
+
+  const [promptDrafts, setPromptDrafts] = useState<PromptAnswerDraftMap>(() =>
+    specialDate ? getInitialDraftForPrompts(specialDate.prompts) : {},
   );
 
-  const minDate = React.useMemo(() => {
-    const d = new Date();
-    d.setDate(d.getDate() + 3);
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${y}-${m}-${day}`;
-  }, []);
+  const handleChangePromptAnswer = (
+    promptSlug: string,
+    val: PromptAnswerDraftValue,
+  ) => {
+    setPromptDrafts((prev) => ({ ...prev, [promptSlug]: val }));
+  };
 
   const searchParams = useSearchParams();
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
@@ -104,7 +142,23 @@ export function LetterComposerForm({
     if (!isValid) return;
 
     try {
-      const created = await submitLetter();
+      const created = await submitLetter(
+        specialDate
+          ? {
+              predictions: [],
+              specialDate: {
+                slug: specialDate.slug,
+                title: specialDate.title,
+                category: specialDate.category,
+                iconSvg: specialDate.iconSvg,
+              },
+              promptAnswers: buildStructuredPromptAnswers(
+                specialDate.prompts,
+                promptDrafts,
+              ),
+            }
+          : undefined,
+      );
       if (onSuccess) {
         onSuccess(created);
       } else {
@@ -230,6 +284,51 @@ export function LetterComposerForm({
               </div>
             </div>
 
+            {/* Special Date context card when an occasion is selected */}
+            {specialDate && (
+              <div className="archival-folder rounded-xs border border-manila-border border-l-4 border-l-wax p-4 flex items-start gap-3.5 animate-fade-in">
+                <div
+                  className={cn(
+                    "w-14 h-14 rounded-xs border flex items-center justify-center shrink-0",
+                    getIllustrationBackdropClass(specialDate.slug),
+                  )}
+                >
+                  <SpecialDateIllustration
+                    iconSvg={specialDate.iconSvg}
+                    className="w-10 h-10"
+                  />
+                </div>
+                <div className="space-y-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="postmark-stamp text-[10px] py-0.5 px-2 leading-tight">
+                      {specialDate.occurrenceDate
+                        ? formatLocaleDate(
+                            `${specialDate.occurrenceDate}T12:00:00`,
+                            locale,
+                          )
+                        : t("specialDates.anyDate")}
+                    </span>
+                    <span className="text-[10px] font-letter uppercase tracking-wider text-foreground-muted">
+                      {t(`specialDates.categories.${specialDate.category}`)}
+                    </span>
+                  </div>
+                  <h3 className="font-serif-editorial text-lg font-semibold text-foreground leading-snug">
+                    {specialDate.title}
+                  </h3>
+                  <p className="text-xs font-letter text-foreground-muted leading-relaxed">
+                    {specialDate.description}
+                  </p>
+                  {specialDate.prompts.length > 0 && (
+                    <p className="text-[11px] font-letter uppercase tracking-wider font-semibold text-wax pt-0.5">
+                      {t("specialDates.includedQuestions", {
+                        count: specialDate.prompts.length,
+                      })}
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
+
             {/* Title field */}
             <div className="space-y-2">
               <div className="flex justify-between items-center">
@@ -302,7 +401,10 @@ export function LetterComposerForm({
                 value={form.content}
                 onChange={(e) => setField("content", e.target.value)}
                 placeholder={
-                  selectedPrompt ? "" : t("letters.content_placeholder_form")
+                  selectedPrompt
+                    ? ""
+                    : specialDate?.letterPlaceholder ||
+                      t("letters.content_placeholder_form")
                 }
                 rows={15}
                 minLength={80}
@@ -336,29 +438,36 @@ export function LetterComposerForm({
               <label className="text-xs font-letter font-semibold text-foreground uppercase tracking-wider block">
                 {t("letters.when_do_you_want_it")}
               </label>
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
-                {presets.map((p) => {
-                  const isSelected = form.horizonPreset === p.id;
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => setHorizonPreset(p.id)}
-                      className={cn(
-                        "py-2 rounded-xs border text-xs uppercase tracking-wider transition-all cursor-pointer font-letter",
-                        isSelected
-                          ? "border-wax bg-wax text-on-wax font-semibold shadow-2xs"
-                          : "border-crease hover:bg-manila/40 text-foreground bg-transparent",
-                      )}
-                    >
-                      {p.label}
-                    </button>
-                  );
-                })}
-              </div>
+              {!specialDate && (
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+                  {presets.map((p) => {
+                    const isSelected = form.horizonPreset === p.id;
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => setHorizonPreset(p.id)}
+                        className={cn(
+                          "py-2 rounded-xs border text-xs uppercase tracking-wider transition-all cursor-pointer font-letter",
+                          isSelected
+                            ? "border-wax bg-wax text-on-wax font-semibold shadow-2xs"
+                            : "border-crease hover:bg-manila/40 text-foreground bg-transparent",
+                        )}
+                      >
+                        {p.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
-              {form.horizonPreset === "custom" && (
-                <div className="archival-folder rounded-xs p-3 border border-manila-border mt-2 animate-fade-in">
+              {(specialDate || form.horizonPreset === "custom") && (
+                <div
+                  className={cn(
+                    "archival-folder rounded-xs p-3 border border-manila-border animate-fade-in",
+                    !specialDate && "mt-2",
+                  )}
+                >
                   <label
                     htmlFor="custom-date-input"
                     className="text-[10px] text-foreground-muted font-letter uppercase tracking-wider block mb-1 font-semibold"
@@ -418,10 +527,19 @@ export function LetterComposerForm({
             )}
           </div>
 
-          {/* Right Column (5 cols): Annex 1, Annex 2, Summary Docket, Seal CTA */}
+          {/* Right Column (5 cols): Special Date Questions OR Annex 1 & 2, Summary Docket, Seal CTA */}
           <div className="lg:col-span-5 space-y-6">
-            {/* Annex 1: Predictions */}
-            <ArchivalAccordion
+            {specialDate ? (
+              <SpecialDatePromptComposer
+                specialDate={specialDate}
+                prompts={specialDate.prompts}
+                drafts={promptDrafts}
+                onChangeAnswer={handleChangePromptAnswer}
+              />
+            ) : (
+              <>
+                {/* Annex 1: Predictions */}
+                <ArchivalAccordion
               folio={t("letters.annex_1")}
               title={t("letters.predictions_heading")}
               subtitle={t("letters.predictions_subtitle_form")}
@@ -609,6 +727,8 @@ export function LetterComposerForm({
                 </div>
               </div>
             </ArchivalAccordion>
+              </>
+            )}
 
             {/* Summary Docket Card */}
             <div className="paper-sheet rounded-xs p-5 space-y-3 text-xs font-letter border border-crease shadow-2xs">

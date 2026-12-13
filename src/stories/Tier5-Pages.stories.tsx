@@ -187,6 +187,22 @@ export const Composer_Full: Story = {
   },
 };
 
+export const Composer_SpecialDate: Story = {
+  name: "Composer-SpecialDate",
+  render: () => (
+    <AppShell>
+      <NewLetterPage initialSpecialDateSlug="christmas" />
+    </AppShell>
+  ),
+  parameters: {
+    nextjs: {
+      navigation: {
+        pathname: "/letters/new",
+      },
+    },
+  },
+};
+
 const sealedLetterParams = Promise.resolve({ id: "capsule-unlocked-2024" });
 const openedLetterParams = Promise.resolve({ id: "capsule-revealed-2023" });
 const openedSpecialDateLetterParams = Promise.resolve({
