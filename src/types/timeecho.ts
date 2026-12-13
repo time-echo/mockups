@@ -107,7 +107,6 @@ export interface Letter {
   promptAnswers?: LetterPromptAnswer[];
   /** Optional reflection note added after opening the letter */
   note?: string | null;
-  noteUpdatedAt?: string | null;
 }
 
 export type SpecialDateCategory =

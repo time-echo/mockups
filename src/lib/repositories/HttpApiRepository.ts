@@ -42,8 +42,6 @@ interface RawLetterResponse {
   emotionalSnapshot?: any;
   predictions?: any[];
   note?: string | null;
-  note_updated_at?: string | null;
-  noteUpdatedAt?: string | null;
 }
 
 /**
@@ -133,7 +131,6 @@ export class HttpApiRepository implements ICapsuleRepository {
       emotionalSnapshot,
       predictions,
       note: data.note ?? null,
-      noteUpdatedAt: data.noteUpdatedAt ?? data.note_updated_at ?? null,
     };
   }
 
