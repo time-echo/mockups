@@ -241,8 +241,8 @@ class MockApiStore {
     const nowIso = new Date().toISOString();
     const updated: Letter = {
       ...this.letters[index],
-      noteFromToday: trimmed,
-      noteFromTodayUpdatedAt: trimmed ? nowIso : null,
+      note: trimmed,
+      noteUpdatedAt: trimmed ? nowIso : null,
       updatedAt: nowIso,
     };
 

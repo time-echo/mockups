@@ -106,8 +106,8 @@ export interface Letter {
   /** Structured answers to Special Date prompts */
   promptAnswers?: LetterPromptAnswer[];
   /** Optional reflection note added after opening the letter */
-  noteFromToday?: string | null;
-  noteFromTodayUpdatedAt?: string | null;
+  note?: string | null;
+  noteUpdatedAt?: string | null;
 }
 
 export type SpecialDateCategory =
