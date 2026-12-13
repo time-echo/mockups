@@ -41,6 +41,9 @@ interface RawLetterResponse {
   emotional_snapshot?: any;
   emotionalSnapshot?: any;
   predictions?: any[];
+  note?: string | null;
+  note_updated_at?: string | null;
+  noteUpdatedAt?: string | null;
 }
 
 /**
@@ -129,6 +132,8 @@ export class HttpApiRepository implements ICapsuleRepository {
       updatedAt: data.updatedAt || data.updated_at || new Date().toISOString(),
       emotionalSnapshot,
       predictions,
+      note: data.note ?? null,
+      noteUpdatedAt: data.noteUpdatedAt ?? data.note_updated_at ?? null,
     };
   }
 
@@ -226,6 +231,18 @@ export class HttpApiRepository implements ICapsuleRepository {
       {
         method: "POST",
         body: JSON.stringify(payload),
+      },
+    );
+
+    return this.mapResponseToDomain(data);
+  }
+
+  async updateNote(id: string, note: string | null): Promise<Letter> {
+    const data = await this.request<RawLetterResponse>(
+      `/letters/${encodeURIComponent(id)}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ letter: { note } }),
       },
     );
 

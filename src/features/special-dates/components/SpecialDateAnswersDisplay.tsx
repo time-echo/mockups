@@ -2,10 +2,7 @@
 
 import React from "react";
 import { useTimeEcho } from "@/lib/context/TimeEchoContext";
-import {
-  LetterPromptAnswer,
-  LetterSpecialDateSummary,
-} from "@/types/timeecho";
+import { LetterPromptAnswer, LetterSpecialDateSummary } from "@/types/timeecho";
 import { SpecialDateIllustration } from "./SpecialDateIllustration";
 
 export interface SpecialDateAnswersDisplayProps {
@@ -73,19 +70,19 @@ export function SpecialDateAnswersDisplay({
               )}
 
               {"label" in item.answer && (
-                <span className="postmark-stamp text-xs py-1 px-3 inline-block">
+                <span className="postmark-stamp text-xs py-0.5 px-2.5 inline-block">
                   {item.answer.label}
                 </span>
               )}
 
               {"labels" in item.answer && (
                 <div className="flex flex-wrap gap-2">
-                  {item.answer.labels.map((label) => (
+                  {item.answer.labels.map((lbl, i) => (
                     <span
-                      key={label}
-                      className="inline-flex items-center px-2.5 py-1 rounded-xs bg-manila border border-manila-border text-xs text-foreground"
+                      key={`${lbl}-${i}`}
+                      className="text-xs font-letter px-2.5 py-1 rounded-xs bg-manila/80 border border-manila-border text-foreground"
                     >
-                      {label}
+                      {lbl}
                     </span>
                   ))}
                 </div>
@@ -93,22 +90,29 @@ export function SpecialDateAnswersDisplay({
 
               {"min" in item.answer && "max" in item.answer && (
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-foreground-muted">
-                      {item.answer.minLabel || item.answer.min}
-                    </span>
+                  <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-semibold text-wax">
                       {item.answer.value} / {item.answer.max}
                     </span>
-                    <span className="text-foreground-muted">
-                      {item.answer.maxLabel || item.answer.max}
-                    </span>
+                    {(item.answer.minLabel || item.answer.maxLabel) && (
+                      <span className="text-[11px] text-foreground-muted">
+                        {item.answer.minLabel} — {item.answer.maxLabel}
+                      </span>
+                    )}
                   </div>
                   <div className="h-1.5 w-full bg-crease/60 rounded-full overflow-hidden">
                     <div
                       className="h-full bg-wax rounded-full"
                       style={{
-                        width: `${((item.answer.value - item.answer.min) / Math.max(1, item.answer.max - item.answer.min)) * 100}%`,
+                        width: `${Math.min(
+                          100,
+                          Math.max(
+                            0,
+                            ((item.answer.value - item.answer.min) /
+                              Math.max(1, item.answer.max - item.answer.min)) *
+                              100,
+                          ),
+                        )}%`,
                       }}
                     />
                   </div>

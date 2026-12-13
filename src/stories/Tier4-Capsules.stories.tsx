@@ -5,6 +5,7 @@ import { CapsuleCard } from "@/features/capsules/components/CapsuleCard";
 import { LetterComposerForm } from "@/features/capsules/components/LetterComposerForm";
 import {
   InspirationPromptLabel,
+  NoteFromTodayCard,
   getInspirationBySlug,
   getRandomInspiration,
   getLocalizedInspirationText,
@@ -110,4 +111,22 @@ const InspireMeInteractiveDemo = () => {
 export const InspireMeLabelStory: Story = {
   name: "Inspire Me Label",
   render: () => <InspireMeInteractiveDemo />,
+};
+
+const NoteFromTodayDemo = () => {
+  const { getCapsuleById } = useTimeEcho();
+  const baseLetter =
+    getCapsuleById("capsule-revealed-2023") || INITIAL_SEEDS[0];
+  const [letter, setLetter] = useState(baseLetter);
+
+  return (
+    <div className="max-w-2xl mx-auto p-6">
+      <NoteFromTodayCard letter={letter} onSaved={setLetter} />
+    </div>
+  );
+};
+
+export const NoteFromTodayStory: Story = {
+  name: "Note From Today Card",
+  render: () => <NoteFromTodayDemo />,
 };

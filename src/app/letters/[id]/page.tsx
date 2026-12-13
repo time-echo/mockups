@@ -126,8 +126,7 @@ export default function LetterDetailPage({ params }: LetterPageProps) {
   const isDeliveredNotRevealed =
     !isSpecialDateLetter &&
     (letter.status === "delivered" || letter.status === "opened") &&
-    letter.revealHappiness == null &&
-    !letter.isWaxBroken;
+    (letter.revealHappiness == null || !letter.isWaxBroken);
 
   const daysLeft = Math.max(
     0,
