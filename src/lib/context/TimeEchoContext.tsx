@@ -69,6 +69,7 @@ interface TimeEchoContextValue {
   getCapsuleById: (id: string) => Letter | undefined;
   createCapsule: (input: CreateLetterInput) => Promise<Letter>;
   updateReality: (input: UpdateRealityInput) => Promise<Letter>;
+  updateLetterNote: (id: string, note: string | null) => Promise<Letter>;
   archiveCapsule: (id: string) => Promise<Letter>;
   restoreCapsule: (id: string) => Promise<Letter>;
   deleteCapsule: (id: string) => Promise<void>;
@@ -282,6 +283,28 @@ export function TimeEchoProvider({
     [repository],
   );
 
+  const updateLetterNote = useCallback(
+    async (id: string, note: string | null): Promise<Letter> => {
+      if (!repository.updateNote) {
+        throw new Error("Note updates are not supported by this repository.");
+      }
+      setError(null);
+      try {
+        const updated = await repository.updateNote(id, note);
+        setCapsules((prev) =>
+          prev.map((item) => (item.id === updated.id ? updated : item)),
+        );
+        return updated;
+      } catch (err) {
+        const msg =
+          err instanceof Error ? err.message : t("noteFromToday.saveError");
+        setError(msg);
+        throw err;
+      }
+    },
+    [repository, t],
+  );
+
   const archiveCapsule = useCallback(
     async (id: string): Promise<Letter> => {
       setError(null);
@@ -378,6 +401,7 @@ export function TimeEchoProvider({
       getCapsuleById,
       createCapsule,
       updateReality,
+      updateLetterNote,
       archiveCapsule,
       restoreCapsule,
       deleteCapsule,
@@ -400,6 +424,7 @@ export function TimeEchoProvider({
       getCapsuleById,
       createCapsule,
       updateReality,
+      updateLetterNote,
       archiveCapsule,
       restoreCapsule,
       deleteCapsule,

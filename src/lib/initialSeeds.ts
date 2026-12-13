@@ -305,6 +305,111 @@ Be proud of where you are. We worked hard to bring you here.`,
       },
     ],
   },
+
+  // --------------------------------------------------------------------------
+  // Seed 5: Opened Special Date Capsule (Christmas with structured answers)
+  // --------------------------------------------------------------------------
+  {
+    id: "capsule-christmas-2025",
+    docketNumber: "TE-00319",
+    title: "Christmas",
+    content: `Dear future self,
+
+Writing this on Christmas Eve while the house is finally quiet. This year moved fast, and there were moments I wasn't sure we were keeping up, yet sitting here tonight everything feels warm and unhurried.
+
+I hope when you open this next December you still make time for slow mornings, handwritten notes, and the people who make any room feel like home.`,
+    email: "future.self@timeecho.internal",
+    scheduledAt: "2025-12-24T12:00:00.000Z",
+    deliveredAt: "2025-12-24T12:00:00.000Z",
+    openedAt: "2025-12-24T18:15:00.000Z",
+    queuedAt: "2025-12-24T11:59:00.000Z",
+    status: "opened",
+    language: "en",
+    timezone: "America/New_York",
+    revealHappiness: 9,
+    revealAnxiety: 2,
+    revealMotivation: 8,
+    isWaxBroken: true,
+    createdAt: "2024-12-24T22:10:00.000Z",
+    updatedAt: "2025-12-24T18:20:00.000Z",
+    stampId: "personal-journal",
+    emotionalSnapshot: {
+      id: "snap-501",
+      letterId: "capsule-christmas-2025",
+      happinessLevel: 8,
+      anxietyLevel: 3,
+      motivationLevel: 7,
+      createdAt: "2024-12-24T22:10:00.000Z",
+      updatedAt: "2024-12-24T22:10:00.000Z",
+    },
+    predictions: [],
+    specialDate: {
+      slug: "christmas",
+      title: "Christmas",
+      category: "celebration",
+      iconSvg: `<svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M28 10L19 23H24L15 34H22L14 43H42L34 34H41L32 23H37L28 10Z" fill="#6FA384" fill-opacity="0.45" stroke="#2E6347" stroke-width="1.5" stroke-linejoin="round"/><path d="M28 43V48M23 48H33" stroke="#7C5333" stroke-width="1.7" stroke-linecap="round"/><path d="M28 5L29.2 7.8L32 9L29.2 10.2L28 13L26.8 10.2L24 9L26.8 7.8L28 5Z" fill="#E6B245" stroke="#B47C1A" stroke-width="1"/><circle cx="24" cy="27" r="1.8" fill="#C84648"/><circle cx="32" cy="31" r="1.8" fill="#E6B245"/><circle cx="25" cy="38" r="1.8" fill="#E6B245"/><circle cx="33" cy="39" r="1.8" fill="#C84648"/></svg>`,
+    },
+    promptAnswers: [
+      {
+        id: "pa-501",
+        promptSlug: "christmas-table",
+        question:
+          "Who is around your table—or in your thoughts—this Christmas?",
+        questionType: "text",
+        answer: { text: "Mom, Dad, Sofia, and Mateo on video call from Madrid." },
+        position: 1,
+      },
+      {
+        id: "pa-502",
+        promptSlug: "christmas-feeling",
+        question: "Which word best describes how this season feels to you?",
+        questionType: "radio",
+        answer: { value: "grateful", label: "Deeply grateful" },
+        position: 2,
+      },
+      {
+        id: "pa-503",
+        promptSlug: "christmas-traditions",
+        question: "Which small traditions do you hope you never outgrow?",
+        questionType: "checkbox",
+        answer: {
+          values: ["shared-meal", "quiet-morning", "giving-time"],
+          labels: [
+            "Cooking or sharing a meal",
+            "A slow, quiet morning",
+            "Being present without hurry",
+          ],
+        },
+        position: 3,
+      },
+      {
+        id: "pa-504",
+        promptSlug: "christmas-warmth-scale",
+        question:
+          "How connected do you feel to the people you love right now?",
+        questionType: "scale",
+        answer: {
+          value: 5,
+          min: 1,
+          max: 5,
+          minLabel: "Distant",
+          maxLabel: "Deeply close",
+        },
+        position: 4,
+      },
+      {
+        id: "pa-505",
+        promptSlug: "christmas-memory",
+        question:
+          "Describe one quiet moment from this season you never want to forget.",
+        questionType: "textarea",
+        answer: {
+          text: "Stepping onto the balcony at midnight with hot chocolate while the street was completely still.",
+        },
+        position: 5,
+      },
+    ],
+  },
 ];
 
 /**

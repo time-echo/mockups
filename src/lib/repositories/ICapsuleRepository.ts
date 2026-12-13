@@ -34,6 +34,11 @@ export interface ICapsuleRepository {
   updateReality(input: UpdateRealityInput): Promise<Letter>;
 
   /**
+   * Updates or clears the optional "Note from today" reflection on an opened capsule.
+   */
+  updateNote?(id: string, note: string | null): Promise<Letter>;
+
+  /**
    * Marks a capsule as archived.
    */
   archive(id: string): Promise<Letter>;

@@ -12,28 +12,6 @@ interface LocalizedString {
   es: string;
 }
 
-interface DateRuleFixed {
-  type: "fixed";
-  month: number;
-  day: number;
-  endMonth?: number;
-  endDay?: number;
-}
-
-interface DateRuleNthWeekday {
-  type: "nth_weekday";
-  month: number;
-  weekday: number; // 0 = Sun .. 6 = Sat
-  occurrence: number; // 1..5 or -1 for last
-}
-
-type BaseDateRule = DateRuleFixed | DateRuleNthWeekday;
-
-interface DateRule extends Record<string, unknown> {
-  base: BaseDateRule;
-  overrides?: Record<string, BaseDateRule>;
-}
-
 interface RawPromptOption {
   value: string;
   label: LocalizedString;
@@ -61,12 +39,28 @@ interface RawSpecialDate {
   slug: string;
   title: LocalizedString;
   description: LocalizedString;
+  letterPlaceholder: LocalizedString;
   category: SpecialDateCategory;
-  illustrationKey: string;
+  iconSvg: string;
   countryCode?: string | null;
-  dateRule: DateRule;
+  defaultMonth: number | null;
+  defaultDay: number | null;
   prompts: RawSpecialDatePrompt[];
 }
+
+const ICON_SVG_CHRISTMAS = `<svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M28 10L19 23H24L15 34H22L14 43H42L34 34H41L32 23H37L28 10Z" fill="#6FA384" fill-opacity="0.45" stroke="#2E6347" stroke-width="1.5" stroke-linejoin="round"/><path d="M28 43V48M23 48H33" stroke="#7C5333" stroke-width="1.7" stroke-linecap="round"/><path d="M28 5L29.2 7.8L32 9L29.2 10.2L28 13L26.8 10.2L24 9L26.8 7.8L28 5Z" fill="#E6B245" stroke="#B47C1A" stroke-width="1"/><circle cx="24" cy="27" r="1.8" fill="#C84648"/><circle cx="32" cy="31" r="1.8" fill="#E6B245"/><circle cx="25" cy="38" r="1.8" fill="#E6B245"/><circle cx="33" cy="39" r="1.8" fill="#C84648"/></svg>`;
+
+const ICON_SVG_NEW_YEARS_DAY = `<svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="28" cy="30" r="13" fill="#F6C86E" fill-opacity="0.45"/><path d="M10 38H46" stroke="#9A6B2F" stroke-width="1.6" stroke-linecap="round"/><path d="M16 38A12 12 0 0 1 40 38" fill="#F5B951" fill-opacity="0.65" stroke="#B46E1E" stroke-width="1.5"/><path d="M28 11V17M15 17L19 21M41 17L37 21M10 29H14M42 29H46" stroke="#D98A2B" stroke-width="1.6" stroke-linecap="round"/><path d="M39 10L40 12.5L42.5 13.5L40 14.5L39 17L38 14.5L35.5 13.5L38 12.5L39 10Z" fill="#8E2818" fill-opacity="0.75"/><path d="M18 43H38" stroke="#B46E1E" stroke-width="1.2" stroke-dasharray="3 3" stroke-linecap="round" opacity="0.6"/></svg>`;
+
+const ICON_SVG_VALENTINES_DAY = `<svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="9" y="16" width="38" height="25" rx="3" fill="#FCE3E1" stroke="#B9545B" stroke-width="1.5"/><path d="M10.5 17.5L28 30.5L45.5 17.5" stroke="#B9545B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 36.5C28 36.5 21 31.8 21 27.3C21 25 22.8 23.4 24.8 23.4C26.1 23.4 27.2 24.1 28 25.2C28.8 24.1 29.9 23.4 31.2 23.4C33.2 23.4 35 25 35 27.3C35 31.8 28 36.5 28 36.5Z" fill="#C84648" stroke="#8E2818" stroke-width="1.3"/><circle cx="44" cy="12" r="2" fill="#E89296"/><circle cx="13" cy="12" r="1.5" fill="#E89296"/></svg>`;
+
+const ICON_SVG_MOTHERS_DAY = `<svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M28 46V27" stroke="#4E7A5B" stroke-width="1.7" stroke-linecap="round"/><path d="M28 38C21.5 38 17 34 17 29C22 29 26.5 32.5 28 38Z" fill="#8DB996" fill-opacity="0.65" stroke="#4E7A5B" stroke-width="1.4"/><path d="M28 34C34.5 34 39 30 39 25C34 25 29.5 28.5 28 34Z" fill="#8DB996" fill-opacity="0.65" stroke="#4E7A5B" stroke-width="1.4"/><circle cx="28" cy="15" r="5.5" fill="#F2A7B3" fill-opacity="0.8" stroke="#B65B6E" stroke-width="1.3"/><circle cx="21" cy="20" r="5" fill="#F6C1C8" fill-opacity="0.85" stroke="#B65B6E" stroke-width="1.3"/><circle cx="35" cy="20" r="5" fill="#F6C1C8" fill-opacity="0.85" stroke="#B65B6E" stroke-width="1.3"/><circle cx="28" cy="20" r="3.5" fill="#F2C864" stroke="#B47C24" stroke-width="1.2"/></svg>`;
+
+const ICON_SVG_GRADUATION_SEASON = `<svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg"><polygon points="28,13 46,22 28,31 10,22" fill="#4F7396" fill-opacity="0.35" stroke="#2C485E" stroke-width="1.5" stroke-linejoin="round"/><path d="M17 26V36C17 39.2 21.8 41.5 28 41.5C34.2 41.5 39 39.2 39 36V26" fill="#7AA0C4" fill-opacity="0.22" stroke="#2C485E" stroke-width="1.5" stroke-linecap="round"/><path d="M44 23V36" stroke="#C98D32" stroke-width="1.7" stroke-linecap="round"/><circle cx="44" cy="38" r="2.5" fill="#E6AE4C" stroke="#A66E1B" stroke-width="1.2"/><path d="M28 22L44 23" stroke="#C98D32" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+
+const ICON_SVG_ANNIVERSARY = `<svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="22.5" cy="30" r="10.5" fill="#F6C86E" fill-opacity="0.22" stroke="#B47C1A" stroke-width="1.7"/><circle cx="33.5" cy="30" r="10.5" fill="#F2A7B3" fill-opacity="0.22" stroke="#8E2818" stroke-width="1.7"/><path d="M28 11L29.3 14.2L32.5 15.5L29.3 16.8L28 20L26.7 16.8L23.5 15.5L26.7 14.2L28 11Z" fill="#C84648"/></svg>`;
+
+const ICON_SVG_DEFAULT = `<svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="11" y="14" width="34" height="30" rx="3" fill="#E8DFCE" stroke="#2C485E" stroke-width="1.5"/><path d="M11 23H45" stroke="#2C485E" stroke-width="1.5"/><path d="M20 10V17M36 10V17" stroke="#8E2818" stroke-width="1.7" stroke-linecap="round"/><circle cx="28" cy="33" r="4" fill="#8E2818" fill-opacity="0.3"/></svg>`;
 
 const RAW_SPECIAL_DATES: RawSpecialDate[] = [
   {
@@ -76,9 +70,14 @@ const RAW_SPECIAL_DATES: RawSpecialDate[] = [
       en: "Pause amid the season to capture what home, warmth, and togetherness mean to you right now.",
       es: "Haz una pausa en esta temporada para guardar lo que significan hoy el hogar, la calidez y la compañía.",
     },
+    letterPlaceholder: {
+      en: "Dear future self, this Christmas...\nWho made this season feel like home? What quiet moment, warmth, or tradition do you want to remember when you open this again?",
+      es: "Querido yo del futuro, esta Navidad...\n¿Quién hizo que esta temporada se sintiera como hogar? ¿Qué instante, calidez o tradición no quieres olvidar cuando vuelvas a abrir esta carta?",
+    },
     category: "celebration",
-    illustrationKey: "christmas",
-    dateRule: { base: { type: "fixed", month: 12, day: 25 } },
+    iconSvg: ICON_SVG_CHRISTMAS,
+    defaultMonth: 12,
+    defaultDay: 24,
     prompts: [
       {
         slug: "christmas-table",
@@ -155,100 +154,20 @@ const RAW_SPECIAL_DATES: RawSpecialDate[] = [
     ],
   },
   {
-    slug: "new-years-eve",
-    title: { en: "New Year's Eve", es: "Víspera de Año Nuevo" },
-    description: {
-      en: "Close the chapter on this year with honesty before the clock resets.",
-      es: "Cierra el capítulo de este año con honestidad antes de que el reloj vuelva a empezar.",
-    },
-    category: "milestone",
-    illustrationKey: "new-years-eve",
-    dateRule: { base: { type: "fixed", month: 12, day: 31 } },
-    prompts: [
-      {
-        slug: "year-in-one-word",
-        question: {
-          en: "If you could name this year in one word, what would it be?",
-          es: "Si pudieras nombrar este año con una sola palabra, ¿cuál sería?",
-        },
-        questionType: "text",
-        config: {
-          placeholder: {
-            en: "e.g., Resilience, Transition, Discovery...",
-            es: "Ej., Resiliencia, Transición, Descubrimiento...",
-          },
-          maxLength: 80,
-        },
-      },
-      {
-        slug: "closing-feeling",
-        question: {
-          en: "How are you feeling as this chapter closes?",
-          es: "¿Cómo te sientes al cerrar este capítulo?",
-        },
-        questionType: "radio",
-        options: [
-          { value: "hopeful", label: { en: "Hopeful", es: "Con esperanza" } },
-          { value: "grateful", label: { en: "Grateful", es: "Agradecido/a" } },
-          { value: "tired-proud", label: { en: "Tired, but proud", es: "Cansado/a, pero orgulloso/a" } },
-          { value: "ready-change", label: { en: "Ready for change", es: "Listo/a para cambiar" } },
-        ],
-      },
-      {
-        slug: "protect-next-year",
-        question: {
-          en: "What do you want to protect most in the year ahead?",
-          es: "¿Qué quieres proteger más en el año que viene?",
-        },
-        questionType: "checkbox",
-        options: [
-          { value: "peace", label: { en: "Peace of mind", es: "Paz mental" } },
-          { value: "relationships", label: { en: "Close relationships", es: "Vínculos cercanos" } },
-          { value: "health", label: { en: "Health & energy", es: "Salud y energía" } },
-          { value: "craft", label: { en: "Creative or career craft", es: "Oficio o crecimiento profesional" } },
-        ],
-        config: { maxSelections: 3 },
-      },
-      {
-        slug: "year-fulfillment-scale",
-        question: {
-          en: "How proud are you of how you showed up this year?",
-          es: "¿Qué tan orgulloso/a estás de cómo enfrentaste este año?",
-        },
-        questionType: "scale",
-        config: {
-          min: 1,
-          max: 5,
-          minLabel: { en: "Still finding footing", es: "Aún buscando rumbo" },
-          maxLabel: { en: "Deeply proud", es: "Muy orgulloso/a" },
-        },
-      },
-      {
-        slug: "proudest-moment",
-        question: {
-          en: "What moment from this year do you want your future self to remember?",
-          es: "¿Qué momento de este año quieres que tu yo del futuro recuerde?",
-        },
-        questionType: "textarea",
-        config: {
-          placeholder: {
-            en: "Write about a quiet win, a turning point, or something you survived...",
-            es: "Escribe sobre un logro silencioso, un punto de giro o algo que superaste...",
-          },
-        },
-      },
-    ],
-  },
-  {
     slug: "new-years-day",
     title: { en: "New Year's Day", es: "Año Nuevo" },
     description: {
       en: "Set quiet intentions on a fresh page and check back in when the year has unfolded.",
       es: "Traza intenciones serenas en una página nueva y vuelve a leerlas cuando el año haya pasado.",
     },
+    letterPlaceholder: {
+      en: "Dear future self, on this first page of a new year...\nWhat quiet intentions are you setting today? What do you hope feels lighter, braver, or clearer a year from now?",
+      es: "Querido yo del futuro, en esta primera página del año...\n¿Qué intenciones serenas te propones hoy? ¿Qué esperas que se sienta más ligero, valiente o claro dentro de un año?",
+    },
     category: "milestone",
-    illustrationKey: "new-years-day",
-    dateRule: { base: { type: "fixed", month: 1, day: 1 } },
+    iconSvg: ICON_SVG_NEW_YEARS_DAY,
+    defaultMonth: 1,
+    defaultDay: 1,
     prompts: [
       {
         slug: "one-brave-promise",
@@ -316,9 +235,14 @@ const RAW_SPECIAL_DATES: RawSpecialDate[] = [
       en: "Reflect on the love you give, the love you receive, and the way you care for yourself.",
       es: "Reflexiona sobre el amor que das, el que recibes y la forma en que cuidas de ti.",
     },
+    letterPlaceholder: {
+      en: "Dear future self, this Valentine's Day...\nWho makes you feel truly seen right now? What do you want to remember about the love you give, receive, and owe to yourself?",
+      es: "Querido yo del futuro, en este Día de San Valentín...\n¿Quién te hace sentir verdaderamente visto/a hoy? ¿Qué quieres recordar sobre el amor que das, recibes y te debes a ti mismo/a?",
+    },
     category: "celebration",
-    illustrationKey: "valentines-day",
-    dateRule: { base: { type: "fixed", month: 2, day: 14 } },
+    iconSvg: ICON_SVG_VALENTINES_DAY,
+    defaultMonth: 2,
+    defaultDay: 14,
     prompts: [
       {
         slug: "who-makes-you-feel-seen",
@@ -365,9 +289,14 @@ const RAW_SPECIAL_DATES: RawSpecialDate[] = [
       en: "Honor the women who shaped your path—and the strength you are still growing into.",
       es: "Honra a las mujeres que marcaron tu camino y la fortaleza que sigues construyendo.",
     },
+    letterPlaceholder: {
+      en: "Dear future self, this International Women's Day...\nWhose courage has stayed with you this year? What voice, boundary, or strength are you growing into that you never want to lose?",
+      es: "Querido yo del futuro, en este Día Internacional de la Mujer...\n¿El coraje de quién te ha acompañado este año? ¿Qué voz, límite o fortaleza estás construyendo y nunca quieres perder?",
+    },
     category: "cultural",
-    illustrationKey: "international-womens-day",
-    dateRule: { base: { type: "fixed", month: 3, day: 8 } },
+    iconSvg: ICON_SVG_DEFAULT,
+    defaultMonth: 3,
+    defaultDay: 8,
     prompts: [
       {
         slug: "woman-who-inspired",
@@ -408,16 +337,14 @@ const RAW_SPECIAL_DATES: RawSpecialDate[] = [
       en: "Preserve gratitude, memories, and unspoken words for the maternal figures who shaped you.",
       es: "Guarda gratitud, recuerdos y palabras sinceras para las figuras maternas que te formaron.",
     },
-    category: "family",
-    illustrationKey: "mothers-day",
-    dateRule: {
-      base: { type: "nth_weekday", month: 5, weekday: 0, occurrence: 2 },
-      overrides: {
-        MX: { type: "fixed", month: 5, day: 10 },
-        ES: { type: "nth_weekday", month: 5, weekday: 0, occurrence: 1 },
-        AR: { type: "nth_weekday", month: 10, weekday: 0, occurrence: 3 },
-      },
+    letterPlaceholder: {
+      en: "Dear future self, this Mother's Day...\nWhat memory, lesson, or unspoken gratitude for your mother or maternal figure do you want to preserve before time blurs the details?",
+      es: "Querido yo del futuro, en este Día de la Madre...\n¿Qué recuerdo, enseñanza o gratitud hacia tu madre o figura materna quieres guardar antes de que el tiempo difumine los detalles?",
     },
+    category: "family",
+    iconSvg: ICON_SVG_MOTHERS_DAY,
+    defaultMonth: 5,
+    defaultDay: 10,
     prompts: [
       {
         slug: "lesson-from-mom",
@@ -458,11 +385,14 @@ const RAW_SPECIAL_DATES: RawSpecialDate[] = [
       en: "Mark the threshold between who you were as a student and who you are becoming next.",
       es: "Marca el umbral entre quien fuiste en esta etapa y la persona en la que te estás convirtiendo.",
     },
-    category: "seasonal",
-    illustrationKey: "graduation-season",
-    dateRule: {
-      base: { type: "fixed", month: 6, day: 1, endMonth: 6, endDay: 30 },
+    letterPlaceholder: {
+      en: "Dear future self, at the close of this chapter...\nWhat did it take to reach this milestone? What do you want to remember about who you are right now before the next chapter begins?",
+      es: "Querido yo del futuro, al cerrar esta etapa...\n¿Qué te costó llegar hasta este hito? ¿Qué quieres recordar de quien eres hoy antes de que comience el próximo capítulo?",
     },
+    category: "seasonal",
+    iconSvg: ICON_SVG_GRADUATION_SEASON,
+    defaultMonth: 6,
+    defaultDay: 1,
     prompts: [
       {
         slug: "chapter-closing",
@@ -502,14 +432,14 @@ const RAW_SPECIAL_DATES: RawSpecialDate[] = [
       en: "Capture the quiet lessons, stories, and gratitude you carry for your father or father figure.",
       es: "Guarda las lecciones silenciosas, historias y gratitud hacia tu padre o figura paterna.",
     },
-    category: "family",
-    illustrationKey: "fathers-day",
-    dateRule: {
-      base: { type: "nth_weekday", month: 6, weekday: 0, occurrence: 3 },
-      overrides: {
-        ES: { type: "fixed", month: 3, day: 19 },
-      },
+    letterPlaceholder: {
+      en: "Dear future self, this Father's Day...\nWhat story, quiet lesson, or moment with your father or father figure do you want to keep close when you read this years from now?",
+      es: "Querido yo del futuro, en este Día del Padre...\n¿Qué historia, enseñanza silenciosa o momento junto a tu padre o figura paterna quieres conservar cerca cuando leas esto dentro de unos años?",
     },
+    category: "family",
+    iconSvg: ICON_SVG_DEFAULT,
+    defaultMonth: 6,
+    defaultDay: 15,
     prompts: [
       {
         slug: "dad-phrase",
@@ -529,6 +459,61 @@ const RAW_SPECIAL_DATES: RawSpecialDate[] = [
       },
     ],
   },
+  {
+    slug: "anniversary",
+    title: { en: "Anniversary", es: "Aniversario" },
+    description: {
+      en: "Celebrate any milestone date—love, friendship, a move, or a personal turning point—whenever it falls on your calendar.",
+      es: "Celebra cualquier fecha especial —amor, amistad, una mudanza o un giro personal— en el día del año que sea tuyo.",
+    },
+    letterPlaceholder: {
+      en: "Dear future self, on this anniversary...\nWhat makes this milestone worth marking today? What do you want to remember about who was beside you and how this chapter felt?",
+      es: "Querido yo del futuro, en este aniversario...\n¿Qué hace que valga la pena marcar esta fecha hoy? ¿Qué quieres recordar sobre quién estuvo a tu lado y cómo se sintió esta etapa?",
+    },
+    category: "milestone",
+    iconSvg: ICON_SVG_ANNIVERSARY,
+    defaultMonth: null,
+    defaultDay: null,
+    prompts: [
+      {
+        slug: "anniversary-milestone",
+        question: {
+          en: "What anniversary or milestone are you marking today?",
+          es: "¿Qué aniversario o hito estás celebrando hoy?",
+        },
+        questionType: "text",
+        config: {
+          placeholder: {
+            en: "e.g., 3 years together, 1 year in a new city...",
+            es: "Ej., 3 años juntos, 1 año en una nueva ciudad...",
+          },
+          maxLength: 140,
+        },
+      },
+      {
+        slug: "anniversary-feeling",
+        question: {
+          en: "How does this chapter feel right now?",
+          es: "¿Cómo se siente esta etapa en este momento?",
+        },
+        questionType: "radio",
+        options: [
+          { value: "grateful", label: { en: "Deeply grateful", es: "Profundamente agradecido/a" } },
+          { value: "growing", label: { en: "Still growing together", es: "Creciendo juntos" } },
+          { value: "peaceful", label: { en: "Steady & peaceful", es: "Serena y estable" } },
+          { value: "excited", label: { en: "Excited for what's next", es: "Ilusionado/a por lo que viene" } },
+        ],
+      },
+      {
+        slug: "anniversary-memory",
+        question: {
+          en: "What small detail from this past year do you never want to forget?",
+          es: "¿Qué pequeño detalle de este último año nunca quieres olvidar?",
+        },
+        questionType: "textarea",
+      },
+    ],
+  },
 ];
 
 function isLeapYear(year: number): boolean {
@@ -539,77 +524,48 @@ function toIsoDate(year: number, month: number, day: number): string {
   return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
-function resolveRuleForYear(
-  rule: BaseDateRule,
+function resolveDateForYear(
+  month: number,
+  day: number,
   year: number,
-): { start: Date; end: Date | null } {
-  if (rule.type === "fixed") {
-    const safeDay =
-      rule.month === 2 && rule.day === 29 && !isLeapYear(year) ? 28 : rule.day;
-    const start = new Date(year, rule.month - 1, safeDay);
-    const end =
-      rule.endMonth && rule.endDay
-        ? new Date(year, rule.endMonth - 1, rule.endDay)
-        : null;
-    return { start, end };
-  }
-
-  // nth_weekday
-  if (rule.occurrence === -1) {
-    const lastDay = new Date(year, rule.month, 0);
-    const diff = (lastDay.getDay() - rule.weekday + 7) % 7;
-    const start = new Date(year, rule.month - 1, lastDay.getDate() - diff);
-    return { start, end: null };
-  }
-
-  const firstOfMonth = new Date(year, rule.month - 1, 1);
-  const offset = (rule.weekday - firstOfMonth.getDay() + 7) % 7;
-  const day = 1 + offset + (rule.occurrence - 1) * 7;
-  const daysInMonth = new Date(year, rule.month, 0).getDate();
-  const clampedDay = day > daysInMonth ? day - 7 : day;
-  return { start: new Date(year, rule.month - 1, clampedDay), end: null };
+): Date {
+  const safeDay = month === 2 && day === 29 && !isLeapYear(year) ? 28 : day;
+  return new Date(year, month - 1, safeDay);
 }
 
 function computeNextOccurrence(
-  dateRule: DateRule,
+  defaultMonth: number | null,
+  defaultDay: number | null,
   referenceDate: Date,
-  countryCode?: string | null,
-) {
-  const effectiveRule =
-    (countryCode && dateRule.overrides?.[countryCode.toUpperCase()]) ||
-    dateRule.base;
+): { occurrenceDate: string | null; daysUntil: number | null } {
+  if (defaultMonth === null || defaultDay === null) {
+    return { occurrenceDate: null, daysUntil: null };
+  }
+
   const today = new Date(
     referenceDate.getFullYear(),
     referenceDate.getMonth(),
     referenceDate.getDate(),
   );
 
-  let { start, end } = resolveRuleForYear(effectiveRule, today.getFullYear());
-  const effectiveEnd = end || start;
-
-  if (effectiveEnd < today) {
-    const next = resolveRuleForYear(effectiveRule, today.getFullYear() + 1);
-    start = next.start;
-    end = next.end;
+  let target = resolveDateForYear(defaultMonth, defaultDay, today.getFullYear());
+  if (target < today) {
+    target = resolveDateForYear(defaultMonth, defaultDay, today.getFullYear() + 1);
   }
 
   const msPerDay = 1000 * 60 * 60 * 24;
-  const isOngoing = Boolean(end && today >= start && today <= end);
-  const daysUntil = isOngoing
-    ? 0
-    : Math.max(0, Math.round((start.getTime() - today.getTime()) / msPerDay));
+  const daysUntil = Math.max(
+    0,
+    Math.round((target.getTime() - today.getTime()) / msPerDay),
+  );
 
   return {
     occurrenceDate: toIsoDate(
-      start.getFullYear(),
-      start.getMonth() + 1,
-      start.getDate(),
+      target.getFullYear(),
+      target.getMonth() + 1,
+      target.getDate(),
     ),
-    endDate: end
-      ? toIsoDate(end.getFullYear(), end.getMonth() + 1, end.getDate())
-      : null,
     daysUntil,
-    isOngoing,
   };
 }
 
@@ -654,23 +610,28 @@ export function getUpcomingSpecialDates(
 ): SpecialDateItem[] {
   const refDate = options?.referenceDate || new Date();
   const limit = options?.limit ?? 6;
-  const countryCode = options?.countryCode || null;
 
   const items: SpecialDateItem[] = RAW_SPECIAL_DATES.map((raw, idx) => {
-    const occ = computeNextOccurrence(raw.dateRule, refDate, countryCode);
+    const occ = computeNextOccurrence(
+      raw.defaultMonth,
+      raw.defaultDay,
+      refDate,
+    );
     const prompts = localizePrompts(raw.prompts, locale);
 
     return {
       slug: raw.slug,
       title: raw.title[locale] || raw.title.en,
       description: raw.description[locale] || raw.description.en,
+      letterPlaceholder:
+        raw.letterPlaceholder[locale] || raw.letterPlaceholder.en,
       category: raw.category,
-      illustrationKey: raw.illustrationKey,
+      iconSvg: raw.iconSvg,
       countryCode: raw.countryCode ?? null,
+      defaultMonth: raw.defaultMonth,
+      defaultDay: raw.defaultDay,
       occurrenceDate: occ.occurrenceDate,
-      endDate: occ.endDate,
       daysUntil: occ.daysUntil,
-      isOngoing: occ.isOngoing,
       promptsCount: prompts.length,
       position: idx + 1,
       prompts,
@@ -678,7 +639,14 @@ export function getUpcomingSpecialDates(
   });
 
   return items
-    .sort((a, b) => a.daysUntil - b.daysUntil || a.position - b.position)
+    .sort((a, b) => {
+      if (a.daysUntil === null && b.daysUntil === null) {
+        return a.position - b.position;
+      }
+      if (a.daysUntil === null) return 1;
+      if (b.daysUntil === null) return -1;
+      return a.daysUntil - b.daysUntil || a.position - b.position;
+    })
     .slice(0, limit);
 }
 

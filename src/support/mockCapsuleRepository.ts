@@ -19,6 +19,10 @@ export class MockCapsuleRepository implements ICapsuleRepository {
     return mockApiStore.updateReality(input);
   }
 
+  async updateNote(id: string, note: string | null): Promise<Letter> {
+    return mockApiStore.updateNote(id, note);
+  }
+
   async archive(id: string): Promise<Letter> {
     return mockApiStore.archive(id);
   }

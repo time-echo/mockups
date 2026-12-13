@@ -38,6 +38,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     pathname === "/about" ||
     pathname === "/terms" ||
     pathname === "/privacy" ||
+    pathname === "/special-dates" ||
+    pathname.startsWith("/special-dates/") ||
     pathname.startsWith("/letters/success");
 
   if (isPublicPage) {

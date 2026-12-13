@@ -114,6 +114,11 @@ class MockApiStore {
       },
       predictions: newPredictions,
       stampId: input.stampId || null,
+      specialDate: input.specialDate ?? null,
+      promptAnswers: (input.promptAnswers || []).map((pa, index) => ({
+        id: `pa-${Date.now()}-${index + 1}`,
+        ...pa,
+      })),
     };
 
     this.letters.unshift(newLetter);
@@ -220,6 +225,25 @@ class MockApiStore {
       ...current,
       status: restoredStatus,
       updatedAt: now.toISOString(),
+    };
+
+    this.letters[index] = updated;
+    return updated;
+  }
+
+  public updateNote(id: string, note: string | null): Letter {
+    const index = this.letters.findIndex((item) => item.id === id);
+    if (index === -1) {
+      throw new Error(`Capsule with id "${id}" not found.`);
+    }
+
+    const trimmed = note?.trim() || null;
+    const nowIso = new Date().toISOString();
+    const updated: Letter = {
+      ...this.letters[index],
+      note: trimmed,
+      noteUpdatedAt: trimmed ? nowIso : null,
+      updatedAt: nowIso,
     };
 
     this.letters[index] = updated;
