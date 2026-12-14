@@ -349,10 +349,10 @@ I hope when you open this next December you still make time for slow mornings, h
       category: "celebration",
       iconSvg: `<svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M28 10L19 23H24L15 34H22L14 43H42L34 34H41L32 23H37L28 10Z" fill="#6FA384" fill-opacity="0.45" stroke="#2E6347" stroke-width="1.5" stroke-linejoin="round"/><path d="M28 43V48M23 48H33" stroke="#7C5333" stroke-width="1.7" stroke-linecap="round"/><path d="M28 5L29.2 7.8L32 9L29.2 10.2L28 13L26.8 10.2L24 9L26.8 7.8L28 5Z" fill="#E6B245" stroke="#B47C1A" stroke-width="1"/><circle cx="24" cy="27" r="1.8" fill="#C84648"/><circle cx="32" cy="31" r="1.8" fill="#E6B245"/><circle cx="25" cy="38" r="1.8" fill="#E6B245"/><circle cx="33" cy="39" r="1.8" fill="#C84648"/></svg>`,
     },
-    promptAnswers: [
+    questionAnswers: [
       {
         id: "pa-501",
-        promptSlug: "christmas-table",
+        questionSlug: "christmas-table",
         question:
           "Who is around your table—or in your thoughts—this Christmas?",
         questionType: "text",
@@ -361,7 +361,7 @@ I hope when you open this next December you still make time for slow mornings, h
       },
       {
         id: "pa-502",
-        promptSlug: "christmas-feeling",
+        questionSlug: "christmas-feeling",
         question: "Which word best describes how this season feels to you?",
         questionType: "radio",
         answer: { value: "grateful", label: "Deeply grateful" },
@@ -369,7 +369,7 @@ I hope when you open this next December you still make time for slow mornings, h
       },
       {
         id: "pa-503",
-        promptSlug: "christmas-traditions",
+        questionSlug: "christmas-traditions",
         question: "Which small traditions do you hope you never outgrow?",
         questionType: "checkbox",
         answer: {
@@ -384,7 +384,7 @@ I hope when you open this next December you still make time for slow mornings, h
       },
       {
         id: "pa-504",
-        promptSlug: "christmas-warmth-scale",
+        questionSlug: "christmas-warmth-scale",
         question:
           "How connected do you feel to the people you love right now?",
         questionType: "scale",
@@ -399,7 +399,7 @@ I hope when you open this next December you still make time for slow mornings, h
       },
       {
         id: "pa-505",
-        promptSlug: "christmas-memory",
+        questionSlug: "christmas-memory",
         question:
           "Describe one quiet moment from this season you never want to forget.",
         questionType: "textarea",
@@ -409,6 +409,87 @@ I hope when you open this next December you still make time for slow mornings, h
         position: 5,
       },
     ],
+  },
+
+  // --------------------------------------------------------------------------
+  // Seed 6: Unlocked Capsule (Predictions only, no emotional snapshot)
+  // --------------------------------------------------------------------------
+  {
+    id: "capsule-unlocked-predictions-only",
+    docketNumber: "TE-00508",
+    title: "Two promises before the year turns",
+    content: `Dear future self,
+
+I skipped the sliders today and only wrote down two concrete milestones I hope we reached. Read this slowly and remember how quiet this Sunday afternoon felt.`,
+    email: "future.self@timeecho.internal",
+    scheduledAt: "2025-11-10T10:00:00.000Z",
+    deliveredAt: "2025-11-10T10:00:00.000Z",
+    openedAt: null,
+    queuedAt: "2025-11-10T09:59:00.000Z",
+    status: "delivered",
+    language: "en",
+    timezone: "UTC",
+    revealHappiness: null,
+    revealAnxiety: null,
+    revealMotivation: null,
+    isWaxBroken: false,
+    createdAt: "2024-11-10T15:00:00.000Z",
+    updatedAt: "2025-11-10T10:00:00.000Z",
+    stampId: "morning-coffee",
+    emotionalSnapshot: null,
+    predictions: [
+      {
+        id: "pred-601",
+        letterId: "capsule-unlocked-predictions-only",
+        category: "city",
+        prediction: "Still living near the coast with morning walks by the water.",
+        reality: null,
+        matched: null,
+        outcome: "pending",
+        createdAt: "2024-11-10T15:00:00.000Z",
+        updatedAt: "2024-11-10T15:00:00.000Z",
+      },
+      {
+        id: "pred-602",
+        letterId: "capsule-unlocked-predictions-only",
+        category: "achievement",
+        prediction: "Published my first small indie project from start to finish.",
+        reality: null,
+        matched: null,
+        outcome: "pending",
+        createdAt: "2024-11-10T15:00:00.000Z",
+        updatedAt: "2024-11-10T15:00:00.000Z",
+      },
+    ],
+  },
+
+  // --------------------------------------------------------------------------
+  // Seed 7: Unlocked Simple Capsule (No predictions, no emotional snapshot)
+  // --------------------------------------------------------------------------
+  {
+    id: "capsule-unlocked-simple",
+    docketNumber: "TE-00509",
+    title: "A quiet note to open in a year",
+    content: `Dear future self,
+
+No predictions and no scales this time—just a reminder to pause, breathe, and appreciate how far you have come since this ordinary Tuesday evening.`,
+    email: "future.self@timeecho.internal",
+    scheduledAt: "2025-12-01T10:00:00.000Z",
+    deliveredAt: "2025-12-01T10:00:00.000Z",
+    openedAt: null,
+    queuedAt: "2025-12-01T09:59:00.000Z",
+    status: "delivered",
+    language: "en",
+    timezone: "UTC",
+    revealHappiness: null,
+    revealAnxiety: null,
+    revealMotivation: null,
+    isWaxBroken: false,
+    createdAt: "2024-12-01T19:00:00.000Z",
+    updatedAt: "2025-12-01T10:00:00.000Z",
+    stampId: "morning-coffee",
+    emotionalSnapshot: null,
+    predictions: [],
   },
 ];
 
