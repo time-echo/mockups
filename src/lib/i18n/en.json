@@ -1594,6 +1594,12 @@
     "modalSubtitle": "These guided questions are included automatically on this special date's letter page.",
     "writeLetterCta": "Write your {title} letter",
     "backToHome": "Back to TimeEcho",
+    "selectorLabel": "Occasion",
+    "selectorHint": "Write a free letter or choose a special date with guided questions.",
+    "standardOption": "Standard letter",
+    "standardOptionDesc": "Open canvas with predictions and emotional snapshot",
+    "specialDatesGroupLabel": "Special dates",
+    "clearSelection": "Clear special date",
     "landingHeroCta": "Start writing",
     "landingComposerTitle": "Write a letter for {title}",
     "landingGuideTitle": "A letter rooted in this moment",
@@ -1638,7 +1644,6 @@
     "saved": "Note saved privately.",
     "cleared": "Note removed.",
     "saveError": "Could not save your note. Please try again.",
-    "updatedOn": "Added on {date}",
     "charCount": "{count} / {max}"
   }
 }

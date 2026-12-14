@@ -191,57 +191,61 @@ export function useLetterComposer(
 
   const isValid = Object.keys(validationErrors).length === 0;
 
-  const submitLetter = useCallback(async (): Promise<Letter> => {
-    if (!isValid) {
-      const firstErr = Object.values(validationErrors)[0];
-      setError(firstErr);
-      throw new Error(firstErr);
-    }
+  const submitLetter = useCallback(
+    async (overrides?: Partial<CreateLetterInput>): Promise<Letter> => {
+      if (!isValid) {
+        const firstErr = Object.values(validationErrors)[0];
+        setError(firstErr);
+        throw new Error(firstErr);
+      }
 
-    const scheduledTime = new Date(form.scheduledAt).getTime();
-    const minCustom = new Date();
-    minCustom.setDate(minCustom.getDate() + 3);
-    const minCustomISO = `${minCustom.getFullYear()}-${String(minCustom.getMonth() + 1).padStart(2, "0")}-${String(minCustom.getDate()).padStart(2, "0")}`;
-    if (form.scheduledAt < minCustomISO || scheduledTime <= Date.now()) {
-      const dateErr = t("composer.errors.dateFuture");
-      setError(dateErr);
-      throw new Error(dateErr);
-    }
+      const scheduledTime = new Date(form.scheduledAt).getTime();
+      const minCustom = new Date();
+      minCustom.setDate(minCustom.getDate() + 3);
+      const minCustomISO = `${minCustom.getFullYear()}-${String(minCustom.getMonth() + 1).padStart(2, "0")}-${String(minCustom.getDate()).padStart(2, "0")}`;
+      if (form.scheduledAt < minCustomISO || scheduledTime <= Date.now()) {
+        const dateErr = t("composer.errors.dateFuture");
+        setError(dateErr);
+        throw new Error(dateErr);
+      }
 
-    setIsSubmitting(true);
-    setIsSealing(true);
-    setError(null);
+      setIsSubmitting(true);
+      setIsSealing(true);
+      setError(null);
 
-    try {
-      const validPredictions = form.predictions.filter(
-        (p) => p.prediction.trim() !== "",
-      );
+      try {
+        const validPredictions = form.predictions.filter(
+          (p) => p.prediction.trim() !== "",
+        );
 
-      const payload: CreateLetterInput = {
-        title: form.title.trim(),
-        content: form.content.trim(),
-        email: form.email.trim(),
-        scheduledAt: new Date(form.scheduledAt).toISOString(),
-        language: form.language,
-        timezone: form.timezone,
-        stampId: form.stampId,
-        emotionalSnapshot: form.emotionalSnapshot,
-        predictions: validPredictions,
-      };
+        const payload: CreateLetterInput = {
+          title: form.title.trim(),
+          content: form.content.trim(),
+          email: form.email.trim(),
+          scheduledAt: new Date(form.scheduledAt).toISOString(),
+          language: form.language,
+          timezone: form.timezone,
+          stampId: form.stampId,
+          emotionalSnapshot: form.emotionalSnapshot,
+          predictions: validPredictions,
+          ...overrides,
+        };
 
-      const result = await createCapsule(payload);
-      setCreatedLetter(result);
-      return result;
-    } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : t("composer.errors.sealError");
-      setError(msg);
-      throw err;
-    } finally {
-      setIsSubmitting(false);
-      setIsSealing(false);
-    }
-  }, [isValid, validationErrors, form, createCapsule, t]);
+        const result = await createCapsule(payload);
+        setCreatedLetter(result);
+        return result;
+      } catch (err) {
+        const msg =
+          err instanceof Error ? err.message : t("composer.errors.sealError");
+        setError(msg);
+        throw err;
+      } finally {
+        setIsSubmitting(false);
+        setIsSealing(false);
+      }
+    },
+    [isValid, validationErrors, form, createCapsule, t],
+  );
 
   const resetComposer = useCallback(() => {
     setForm(DEFAULT_STATE);

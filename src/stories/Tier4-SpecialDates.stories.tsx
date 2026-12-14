@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import React, { useState } from "react";
-import { SpecialDatesSection } from "@/features/special-dates";
+import {
+  SpecialDatesSection,
+  SpecialDateSelector,
+} from "@/features/special-dates";
 import SpecialDateLandingPage from "@/app/special-dates/[slug]/page";
 
 const slugParamsCache = new Map<string, Promise<{ slug: string }>>();
@@ -49,7 +52,24 @@ export default meta;
 
 type Story = StoryObj;
 
+function InteractiveSpecialDateSelector() {
+  const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
+  return (
+    <div className="max-w-5xl mx-auto py-8">
+      <SpecialDateSelector
+        selectedSlug={selectedSlug}
+        onChange={setSelectedSlug}
+      />
+    </div>
+  );
+}
+
 export const DefaultSection: Story = {
   name: "Special Dates Section",
   render: () => <InteractiveSpecialDatesSection />,
+};
+
+export const ComposerSelector: Story = {
+  name: "Special Date Selector",
+  render: () => <InteractiveSpecialDateSelector />,
 };
