@@ -19,14 +19,14 @@ import {
 import {
   SpecialDateCard,
   SpecialDateIllustration,
-  SpecialDatePromptComposer,
+  SpecialDateQuestionComposer,
   getIllustrationBackdropClass,
   getSpecialDateBySlug,
   getUpcomingSpecialDates,
-  getInitialDraftForPrompts,
-  buildStructuredPromptAnswers,
-  PromptAnswerDraftMap,
-  PromptAnswerDraftValue,
+  getInitialDraftForQuestions,
+  buildStructuredQuestionAnswers,
+  QuestionAnswerDraftMap,
+  QuestionAnswerDraftValue,
 } from "@/features/special-dates";
 
 interface SpecialDateLandingPageProps {
@@ -57,8 +57,8 @@ export default function SpecialDateLandingPage({
     [locale, slug],
   );
 
-  const [drafts, setDrafts] = useState<PromptAnswerDraftMap>(() =>
-    specialDate ? getInitialDraftForPrompts(specialDate.prompts) : {},
+  const [drafts, setDrafts] = useState<QuestionAnswerDraftMap>(() =>
+    specialDate ? getInitialDraftForQuestions(specialDate.questions) : {},
   );
   const [content, setContent] = useState("");
   const [email, setEmail] = useState("");
@@ -125,10 +125,10 @@ export default function SpecialDateLandingPage({
   );
 
   const handleChangeAnswer = (
-    promptSlug: string,
-    val: PromptAnswerDraftValue,
+    questionSlug: string,
+    val: QuestionAnswerDraftValue,
   ) => {
-    setDrafts((prev) => ({ ...prev, [promptSlug]: val }));
+    setDrafts((prev) => ({ ...prev, [questionSlug]: val }));
   };
 
   const handleStartWritingClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -164,8 +164,8 @@ export default function SpecialDateLandingPage({
       return;
     }
 
-    const promptAnswers = buildStructuredPromptAnswers(
-      specialDate.prompts,
+    const questionAnswers = buildStructuredQuestionAnswers(
+      specialDate.questions,
       drafts,
     );
 
@@ -176,11 +176,6 @@ export default function SpecialDateLandingPage({
         email,
         scheduledAt: deliveryDate,
         stampId: selectedStampId || undefined,
-        emotionalSnapshot: {
-          happinessLevel: 5,
-          anxietyLevel: 5,
-          motivationLevel: 5,
-        },
         predictions: [],
         specialDate: {
           slug: specialDate.slug,
@@ -188,7 +183,7 @@ export default function SpecialDateLandingPage({
           category: specialDate.category,
           iconSvg: specialDate.iconSvg,
         },
-        promptAnswers,
+        questionAnswers,
       });
 
       router.push(`/letters/success?id=${encodeURIComponent(createdLetter.id)}`);
@@ -293,7 +288,7 @@ export default function SpecialDateLandingPage({
               </p>
               <p className="text-[11px] font-letter uppercase tracking-wider font-semibold text-wax pt-1">
                 {t("specialDates.includedQuestions", {
-                  count: specialDate.prompts.length,
+                  count: specialDate.questions.length,
                 })}
               </p>
             </div>
@@ -478,9 +473,9 @@ export default function SpecialDateLandingPage({
               </div>
 
               <div className="border-t border-crease pt-5">
-                <SpecialDatePromptComposer
+                <SpecialDateQuestionComposer
                   specialDate={specialDate}
-                  prompts={specialDate.prompts}
+                  questions={specialDate.questions}
                   drafts={drafts}
                   onChangeAnswer={handleChangeAnswer}
                 />

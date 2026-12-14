@@ -1,9 +1,9 @@
 import {
   SpecialDateCategory,
   SpecialDateItem,
-  SpecialDatePrompt,
-  SpecialDatePromptOption,
-  SpecialDatePromptType,
+  SpecialDateQuestion,
+  SpecialDateQuestionOption,
+  SpecialDateQuestionType,
   SupportedLanguage,
 } from "@/types/timeecho";
 
@@ -12,12 +12,12 @@ interface LocalizedString {
   es: string;
 }
 
-interface RawPromptOption {
+interface RawQuestionOption {
   value: string;
   label: LocalizedString;
 }
 
-interface RawPromptConfig {
+interface RawQuestionConfig {
   placeholder?: LocalizedString;
   maxLength?: number;
   maxSelections?: number;
@@ -27,12 +27,12 @@ interface RawPromptConfig {
   maxLabel?: LocalizedString;
 }
 
-interface RawSpecialDatePrompt {
+interface RawSpecialDateQuestion {
   slug: string;
   question: LocalizedString;
-  questionType: SpecialDatePromptType;
-  options?: RawPromptOption[];
-  config?: RawPromptConfig;
+  questionType: SpecialDateQuestionType;
+  options?: RawQuestionOption[];
+  config?: RawQuestionConfig;
 }
 
 interface RawSpecialDate {
@@ -45,7 +45,7 @@ interface RawSpecialDate {
   countryCode?: string | null;
   defaultMonth: number | null;
   defaultDay: number | null;
-  prompts: RawSpecialDatePrompt[];
+  questions: RawSpecialDateQuestion[];
 }
 
 const ICON_SVG_CHRISTMAS = `<svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M28 10L19 23H24L15 34H22L14 43H42L34 34H41L32 23H37L28 10Z" fill="#6FA384" fill-opacity="0.45" stroke="#2E6347" stroke-width="1.5" stroke-linejoin="round"/><path d="M28 43V48M23 48H33" stroke="#7C5333" stroke-width="1.7" stroke-linecap="round"/><path d="M28 5L29.2 7.8L32 9L29.2 10.2L28 13L26.8 10.2L24 9L26.8 7.8L28 5Z" fill="#E6B245" stroke="#B47C1A" stroke-width="1"/><circle cx="24" cy="27" r="1.8" fill="#C84648"/><circle cx="32" cy="31" r="1.8" fill="#E6B245"/><circle cx="25" cy="38" r="1.8" fill="#E6B245"/><circle cx="33" cy="39" r="1.8" fill="#C84648"/></svg>`;
@@ -78,7 +78,7 @@ const RAW_SPECIAL_DATES: RawSpecialDate[] = [
     iconSvg: ICON_SVG_CHRISTMAS,
     defaultMonth: 12,
     defaultDay: 24,
-    prompts: [
+    questions: [
       {
         slug: "christmas-table",
         question: {
@@ -168,7 +168,7 @@ const RAW_SPECIAL_DATES: RawSpecialDate[] = [
     iconSvg: ICON_SVG_NEW_YEARS_DAY,
     defaultMonth: 1,
     defaultDay: 1,
-    prompts: [
+    questions: [
       {
         slug: "one-brave-promise",
         question: {
@@ -243,7 +243,7 @@ const RAW_SPECIAL_DATES: RawSpecialDate[] = [
     iconSvg: ICON_SVG_VALENTINES_DAY,
     defaultMonth: 2,
     defaultDay: 14,
-    prompts: [
+    questions: [
       {
         slug: "who-makes-you-feel-seen",
         question: {
@@ -297,7 +297,7 @@ const RAW_SPECIAL_DATES: RawSpecialDate[] = [
     iconSvg: ICON_SVG_DEFAULT,
     defaultMonth: 3,
     defaultDay: 8,
-    prompts: [
+    questions: [
       {
         slug: "woman-who-inspired",
         question: {
@@ -345,7 +345,7 @@ const RAW_SPECIAL_DATES: RawSpecialDate[] = [
     iconSvg: ICON_SVG_MOTHERS_DAY,
     defaultMonth: 5,
     defaultDay: 10,
-    prompts: [
+    questions: [
       {
         slug: "lesson-from-mom",
         question: {
@@ -393,7 +393,7 @@ const RAW_SPECIAL_DATES: RawSpecialDate[] = [
     iconSvg: ICON_SVG_GRADUATION_SEASON,
     defaultMonth: 6,
     defaultDay: 1,
-    prompts: [
+    questions: [
       {
         slug: "chapter-closing",
         question: {
@@ -440,7 +440,7 @@ const RAW_SPECIAL_DATES: RawSpecialDate[] = [
     iconSvg: ICON_SVG_DEFAULT,
     defaultMonth: 6,
     defaultDay: 15,
-    prompts: [
+    questions: [
       {
         slug: "dad-phrase",
         question: {
@@ -474,7 +474,7 @@ const RAW_SPECIAL_DATES: RawSpecialDate[] = [
     iconSvg: ICON_SVG_ANNIVERSARY,
     defaultMonth: null,
     defaultDay: null,
-    prompts: [
+    questions: [
       {
         slug: "anniversary-milestone",
         question: {
@@ -569,34 +569,34 @@ function computeNextOccurrence(
   };
 }
 
-function localizePrompts(
-  rawPrompts: RawSpecialDatePrompt[],
+function localizeQuestions(
+  rawQuestions: RawSpecialDateQuestion[],
   locale: SupportedLanguage,
-): SpecialDatePrompt[] {
-  return rawPrompts.map((p, index) => {
-    const options: SpecialDatePromptOption[] = (p.options || []).map((opt) => ({
+): SpecialDateQuestion[] {
+  return rawQuestions.map((q, index) => {
+    const options: SpecialDateQuestionOption[] = (q.options || []).map((opt) => ({
       value: opt.value,
       label: opt.label[locale] || opt.label.en,
     }));
 
     return {
-      slug: p.slug,
-      question: p.question[locale] || p.question.en,
-      questionType: p.questionType,
+      slug: q.slug,
+      question: q.question[locale] || q.question.en,
+      questionType: q.questionType,
       options,
       config: {
-        placeholder: p.config?.placeholder
-          ? p.config.placeholder[locale] || p.config.placeholder.en
+        placeholder: q.config?.placeholder
+          ? q.config.placeholder[locale] || q.config.placeholder.en
           : undefined,
-        maxLength: p.config?.maxLength,
-        maxSelections: p.config?.maxSelections,
-        min: p.config?.min,
-        max: p.config?.max,
-        minLabel: p.config?.minLabel
-          ? p.config.minLabel[locale] || p.config.minLabel.en
+        maxLength: q.config?.maxLength,
+        maxSelections: q.config?.maxSelections,
+        min: q.config?.min,
+        max: q.config?.max,
+        minLabel: q.config?.minLabel
+          ? q.config.minLabel[locale] || q.config.minLabel.en
           : undefined,
-        maxLabel: p.config?.maxLabel
-          ? p.config.maxLabel[locale] || p.config.maxLabel.en
+        maxLabel: q.config?.maxLabel
+          ? q.config.maxLabel[locale] || q.config.maxLabel.en
           : undefined,
       },
       position: index + 1,
@@ -617,7 +617,7 @@ export function getUpcomingSpecialDates(
       raw.defaultDay,
       refDate,
     );
-    const prompts = localizePrompts(raw.prompts, locale);
+    const questions = localizeQuestions(raw.questions, locale);
 
     return {
       slug: raw.slug,
@@ -632,9 +632,9 @@ export function getUpcomingSpecialDates(
       defaultDay: raw.defaultDay,
       occurrenceDate: occ.occurrenceDate,
       daysUntil: occ.daysUntil,
-      promptsCount: prompts.length,
+      questionsCount: questions.length,
       position: idx + 1,
-      prompts,
+      questions,
     };
   });
 

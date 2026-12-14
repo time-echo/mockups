@@ -84,9 +84,9 @@ export default function HomePage({ onSelectSpecialDate }: HomePageProps = {}) {
   const [predictionRelationship, setPredictionRelationship] = useState("");
   const [predictionAchievement, setPredictionAchievement] = useState("");
 
-  const [happiness, setHappiness] = useState(6);
-  const [anxiety, setAnxiety] = useState(4);
-  const [motivation, setMotivation] = useState(7);
+  const [happiness, setHappiness] = useState<number | null>(null);
+  const [anxiety, setAnxiety] = useState<number | null>(null);
+  const [motivation, setMotivation] = useState<number | null>(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -185,6 +185,9 @@ export default function HomePage({ onSelectSpecialDate }: HomePageProps = {}) {
       { category: "achievement" as const, prediction: predictionAchievement },
     ].filter((p) => p.prediction.trim().length > 0);
 
+    const hasEmotionalSnapshot =
+      happiness !== null || anxiety !== null || motivation !== null;
+
     try {
       const createdLetter = await createCapsule({
         title: t("landing.defaultTitle"),
@@ -192,11 +195,15 @@ export default function HomePage({ onSelectSpecialDate }: HomePageProps = {}) {
         email,
         scheduledAt: scheduledDateStr,
         stampId: selectedStampId || undefined,
-        emotionalSnapshot: {
-          happinessLevel: happiness,
-          anxietyLevel: anxiety,
-          motivationLevel: motivation,
-        },
+        ...(hasEmotionalSnapshot
+          ? {
+              emotionalSnapshot: {
+                happinessLevel: happiness ?? 1,
+                anxietyLevel: anxiety ?? 1,
+                motivationLevel: motivation ?? 1,
+              },
+            }
+          : {}),
         predictions: predictionsList,
       });
 
@@ -674,14 +681,14 @@ export default function HomePage({ onSelectSpecialDate }: HomePageProps = {}) {
                 <div className="rounded-xs px-2 sm:px-3 py-2 bg-crease/15 border border-crease/60">
                   <Slider
                     label={t("landing.happiness")}
-                    value={happiness}
+                    value={happiness ?? 0}
                     onChange={setHappiness}
                   />
                 </div>
                 <div className="rounded-xs px-2 sm:px-3 py-2 bg-crease/15 border border-crease/60">
                   <Slider
                     label={t("landing.anxiety")}
-                    value={anxiety}
+                    value={anxiety ?? 0}
                     onChange={setAnxiety}
                     accentColor="ink"
                   />
@@ -689,7 +696,7 @@ export default function HomePage({ onSelectSpecialDate }: HomePageProps = {}) {
                 <div className="rounded-xs px-2 sm:px-3 py-2 bg-crease/15 border border-crease/60">
                   <Slider
                     label={t("landing.motivation")}
-                    value={motivation}
+                    value={motivation ?? 0}
                     onChange={setMotivation}
                   />
                 </div>

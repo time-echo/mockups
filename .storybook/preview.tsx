@@ -49,10 +49,13 @@ const withThemeAndProviders: Decorator = (Story, context) => {
 
 const preview: Preview = {
   decorators: [withThemeAndProviders],
+  initialGlobals: {
+    theme: "light",
+    locale: "en",
+  },
   globalTypes: {
     theme: {
       description: "Global theme for components",
-      defaultValue: "light",
       toolbar: {
         title: "Theme",
         icon: "circlehollow",
@@ -65,7 +68,6 @@ const preview: Preview = {
     },
     locale: {
       description: "Active language",
-      defaultValue: "en",
       toolbar: {
         title: "Locale",
         icon: "globe",

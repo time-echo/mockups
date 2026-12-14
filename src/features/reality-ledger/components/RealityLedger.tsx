@@ -93,8 +93,9 @@ export function RealityLedger({
         )}
       </div>
 
-      <div className="p-6 sm:p-8 rounded border border-crease bg-parchment shadow-sm space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-crease pb-3">
+      {Boolean(capsule.emotionalSnapshot) && (
+        <div className="p-6 sm:p-8 rounded border border-crease bg-parchment shadow-sm space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-crease pb-3">
           <div className="flex items-center gap-2">
             <Activity size={16} className="text-wax" />
             <h3 className="font-letter font-bold text-xs uppercase tracking-wider text-ink">
@@ -176,6 +177,7 @@ export function RealityLedger({
           </div>
         )}
       </div>
+      )}
 
       <div className="space-y-4">
         <div className="flex items-center justify-between border-b border-crease pb-2 font-letter text-xs text-ink">

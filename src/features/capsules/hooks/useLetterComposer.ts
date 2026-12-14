@@ -20,9 +20,9 @@ export interface LetterComposerState {
   language: SupportedLanguage;
   timezone: string;
   emotionalSnapshot: {
-    happinessLevel: number;
-    anxietyLevel: number;
-    motivationLevel: number;
+    happinessLevel: number | null;
+    anxietyLevel: number | null;
+    motivationLevel: number | null;
   };
   predictions: Array<{
     category: PredictionCategory;
@@ -71,9 +71,9 @@ const DEFAULT_STATE: LetterComposerState = {
   timezone: "UTC",
   stampId: null,
   emotionalSnapshot: {
-    happinessLevel: 7,
-    anxietyLevel: 5,
-    motivationLevel: 8,
+    happinessLevel: null,
+    anxietyLevel: null,
+    motivationLevel: null,
   },
   predictions: [
     { category: "city", prediction: "" },
@@ -218,6 +218,11 @@ export function useLetterComposer(
           (p) => p.prediction.trim() !== "",
         );
 
+        const hasEmotionalSnapshot =
+          form.emotionalSnapshot.happinessLevel !== null ||
+          form.emotionalSnapshot.anxietyLevel !== null ||
+          form.emotionalSnapshot.motivationLevel !== null;
+
         const payload: CreateLetterInput = {
           title: form.title.trim(),
           content: form.content.trim(),
@@ -226,7 +231,15 @@ export function useLetterComposer(
           language: form.language,
           timezone: form.timezone,
           stampId: form.stampId,
-          emotionalSnapshot: form.emotionalSnapshot,
+          ...(hasEmotionalSnapshot
+            ? {
+                emotionalSnapshot: {
+                  happinessLevel: form.emotionalSnapshot.happinessLevel ?? 1,
+                  anxietyLevel: form.emotionalSnapshot.anxietyLevel ?? 1,
+                  motivationLevel: form.emotionalSnapshot.motivationLevel ?? 1,
+                },
+              }
+            : {}),
           predictions: validPredictions,
           ...overrides,
         };

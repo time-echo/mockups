@@ -17,12 +17,12 @@ import { cn, formatLocaleDate } from "@/lib/utils";
 import { Stamp, StampPickerModal } from "@/components/stamps";
 import {
   SpecialDateIllustration,
-  SpecialDatePromptComposer,
+  SpecialDateQuestionComposer,
   getIllustrationBackdropClass,
-  getInitialDraftForPrompts,
-  buildStructuredPromptAnswers,
-  PromptAnswerDraftMap,
-  PromptAnswerDraftValue,
+  getInitialDraftForQuestions,
+  buildStructuredQuestionAnswers,
+  QuestionAnswerDraftMap,
+  QuestionAnswerDraftValue,
 } from "@/features/special-dates";
 import { InspirationPromptLabel } from "./InspirationPromptLabel";
 import {
@@ -97,15 +97,15 @@ export function LetterComposerForm({
     submitLetter,
   } = useLetterComposer(initialComposerValues, { isAuthenticated });
 
-  const [promptDrafts, setPromptDrafts] = useState<PromptAnswerDraftMap>(() =>
-    specialDate ? getInitialDraftForPrompts(specialDate.prompts) : {},
+  const [questionDrafts, setQuestionDrafts] = useState<QuestionAnswerDraftMap>(
+    () => (specialDate ? getInitialDraftForQuestions(specialDate.questions) : {}),
   );
 
-  const handleChangePromptAnswer = (
-    promptSlug: string,
-    val: PromptAnswerDraftValue,
+  const handleChangeQuestionAnswer = (
+    questionSlug: string,
+    val: QuestionAnswerDraftValue,
   ) => {
-    setPromptDrafts((prev) => ({ ...prev, [promptSlug]: val }));
+    setQuestionDrafts((prev) => ({ ...prev, [questionSlug]: val }));
   };
 
   const searchParams = useSearchParams();
@@ -152,9 +152,9 @@ export function LetterComposerForm({
                 category: specialDate.category,
                 iconSvg: specialDate.iconSvg,
               },
-              promptAnswers: buildStructuredPromptAnswers(
-                specialDate.prompts,
-                promptDrafts,
+              questionAnswers: buildStructuredQuestionAnswers(
+                specialDate.questions,
+                questionDrafts,
               ),
             }
           : undefined,
@@ -318,10 +318,10 @@ export function LetterComposerForm({
                   <p className="text-xs font-letter text-foreground-muted leading-relaxed">
                     {specialDate.description}
                   </p>
-                  {specialDate.prompts.length > 0 && (
+                  {specialDate.questions.length > 0 && (
                     <p className="text-[11px] font-letter uppercase tracking-wider font-semibold text-wax pt-0.5">
                       {t("specialDates.includedQuestions", {
-                        count: specialDate.prompts.length,
+                        count: specialDate.questions.length,
                       })}
                     </p>
                   )}
@@ -530,11 +530,11 @@ export function LetterComposerForm({
           {/* Right Column (5 cols): Special Date Questions OR Annex 1 & 2, Summary Docket, Seal CTA */}
           <div className="lg:col-span-5 space-y-6">
             {specialDate ? (
-              <SpecialDatePromptComposer
+              <SpecialDateQuestionComposer
                 specialDate={specialDate}
-                prompts={specialDate.prompts}
-                drafts={promptDrafts}
-                onChangeAnswer={handleChangePromptAnswer}
+                questions={specialDate.questions}
+                drafts={questionDrafts}
+                onChangeAnswer={handleChangeQuestionAnswer}
               />
             ) : (
               <>
@@ -664,20 +664,20 @@ export function LetterComposerForm({
                   <div className="flex justify-between items-center font-semibold text-foreground/80">
                     <span>{t("letters.emotion_happiness")}</span>
                     <span className="text-foreground-muted" aria-live="polite">
-                      {form.emotionalSnapshot.happinessLevel} / 10
+                      {form.emotionalSnapshot.happinessLevel ?? 0} / 10
                     </span>
                   </div>
                   <input
                     type="range"
-                    min={1}
+                    min={form.emotionalSnapshot.happinessLevel === null ? 0 : 1}
                     max={10}
-                    value={form.emotionalSnapshot.happinessLevel}
-                    onChange={(e) =>
-                      setEmotionalLevel(
-                        "happinessLevel",
-                        Number(e.target.value),
-                      )
-                    }
+                    value={form.emotionalSnapshot.happinessLevel ?? 0}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      if (val >= 1) {
+                        setEmotionalLevel("happinessLevel", val);
+                      }
+                    }}
                     aria-label={t("letters.emotion_happiness")}
                     className="range range-xs cursor-pointer w-full accent-wax"
                   />
@@ -687,17 +687,20 @@ export function LetterComposerForm({
                   <div className="flex justify-between items-center font-semibold text-foreground/80">
                     <span>{t("letters.emotion_anxiety")}</span>
                     <span className="text-foreground-muted" aria-live="polite">
-                      {form.emotionalSnapshot.anxietyLevel} / 10
+                      {form.emotionalSnapshot.anxietyLevel ?? 0} / 10
                     </span>
                   </div>
                   <input
                     type="range"
-                    min={1}
+                    min={form.emotionalSnapshot.anxietyLevel === null ? 0 : 1}
                     max={10}
-                    value={form.emotionalSnapshot.anxietyLevel}
-                    onChange={(e) =>
-                      setEmotionalLevel("anxietyLevel", Number(e.target.value))
-                    }
+                    value={form.emotionalSnapshot.anxietyLevel ?? 0}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      if (val >= 1) {
+                        setEmotionalLevel("anxietyLevel", val);
+                      }
+                    }}
                     aria-label={t("letters.emotion_anxiety")}
                     className="range range-xs cursor-pointer w-full accent-wax"
                   />
@@ -707,20 +710,22 @@ export function LetterComposerForm({
                   <div className="flex justify-between items-center font-semibold text-foreground/80">
                     <span>{t("letters.emotion_motivation")}</span>
                     <span className="text-foreground-muted" aria-live="polite">
-                      {form.emotionalSnapshot.motivationLevel} / 10
+                      {form.emotionalSnapshot.motivationLevel ?? 0} / 10
                     </span>
                   </div>
                   <input
                     type="range"
-                    min={1}
-                    max={10}
-                    value={form.emotionalSnapshot.motivationLevel}
-                    onChange={(e) =>
-                      setEmotionalLevel(
-                        "motivationLevel",
-                        Number(e.target.value),
-                      )
+                    min={
+                      form.emotionalSnapshot.motivationLevel === null ? 0 : 1
                     }
+                    max={10}
+                    value={form.emotionalSnapshot.motivationLevel ?? 0}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      if (val >= 1) {
+                        setEmotionalLevel("motivationLevel", val);
+                      }
+                    }}
                     aria-label={t("letters.emotion_motivation")}
                     className="range range-xs cursor-pointer w-full accent-wax"
                   />

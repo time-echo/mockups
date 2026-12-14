@@ -103,21 +103,23 @@ class MockApiStore {
       isWaxBroken: false,
       createdAt: now.toISOString(),
       updatedAt: now.toISOString(),
-      emotionalSnapshot: {
-        id: `snap-${Date.now()}`,
-        letterId: capsuleId,
-        happinessLevel: input.emotionalSnapshot.happinessLevel,
-        anxietyLevel: input.emotionalSnapshot.anxietyLevel,
-        motivationLevel: input.emotionalSnapshot.motivationLevel,
-        createdAt: now.toISOString(),
-        updatedAt: now.toISOString(),
-      },
+      emotionalSnapshot: input.emotionalSnapshot
+        ? {
+            id: `snap-${Date.now()}`,
+            letterId: capsuleId,
+            happinessLevel: input.emotionalSnapshot.happinessLevel,
+            anxietyLevel: input.emotionalSnapshot.anxietyLevel,
+            motivationLevel: input.emotionalSnapshot.motivationLevel,
+            createdAt: now.toISOString(),
+            updatedAt: now.toISOString(),
+          }
+        : null,
       predictions: newPredictions,
       stampId: input.stampId || null,
       specialDate: input.specialDate ?? null,
-      promptAnswers: (input.promptAnswers || []).map((pa, index) => ({
-        id: `pa-${Date.now()}-${index + 1}`,
-        ...pa,
+      questionAnswers: (input.questionAnswers || []).map((qa, index) => ({
+        id: `qa-${Date.now()}-${index + 1}`,
+        ...qa,
       })),
     };
 

@@ -204,6 +204,10 @@ export const Composer_SpecialDate: Story = {
 };
 
 const sealedLetterParams = Promise.resolve({ id: "capsule-unlocked-2024" });
+const sealedPredictionsOnlyParams = Promise.resolve({
+  id: "capsule-unlocked-predictions-only",
+});
+const sealedSimpleParams = Promise.resolve({ id: "capsule-unlocked-simple" });
 const openedLetterParams = Promise.resolve({ id: "capsule-revealed-2023" });
 const openedSpecialDateLetterParams = Promise.resolve({
   id: "capsule-christmas-2025",
@@ -220,6 +224,38 @@ export const Letter_Sealed: Story = {
     nextjs: {
       navigation: {
         pathname: "/letters/capsule-unlocked-2024",
+      },
+    },
+  },
+};
+
+export const Letter_Sealed_PredictionsOnly: Story = {
+  name: "Letter-Sealed-PredictionsOnly",
+  render: () => (
+    <AppShell>
+      <LetterDetailPage params={sealedPredictionsOnlyParams} />
+    </AppShell>
+  ),
+  parameters: {
+    nextjs: {
+      navigation: {
+        pathname: "/letters/capsule-unlocked-predictions-only",
+      },
+    },
+  },
+};
+
+export const Letter_Sealed_Simple: Story = {
+  name: "Letter-Sealed-Simple",
+  render: () => (
+    <AppShell>
+      <LetterDetailPage params={sealedSimpleParams} />
+    </AppShell>
+  ),
+  parameters: {
+    nextjs: {
+      navigation: {
+        pathname: "/letters/capsule-unlocked-simple",
       },
     },
   },
