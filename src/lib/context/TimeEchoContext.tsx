@@ -73,6 +73,7 @@ interface TimeEchoContextValue {
   archiveCapsule: (id: string) => Promise<Letter>;
   restoreCapsule: (id: string) => Promise<Letter>;
   deleteCapsule: (id: string) => Promise<void>;
+  openCapsule: (id: string) => Promise<Letter>;
   breakWaxSeal: (id: string) => Promise<Letter>;
   resetVault: () => Promise<void>;
   unlockedStampIds: string[];
@@ -360,6 +361,34 @@ export function TimeEchoProvider({
   );
 
   /**
+   * Opens a delivered received letter by breaking its wax seal.
+   */
+  const openCapsule = useCallback(
+    async (id: string): Promise<Letter> => {
+      setError(null);
+      try {
+        const updated = repository.openLetter
+          ? await repository.openLetter(id)
+          : await repository.updateReality({
+              id,
+              isWaxBroken: true,
+              openedAt: new Date().toISOString(),
+            });
+        setCapsules((prev) =>
+          prev.map((item) => (item.id === updated.id ? updated : item)),
+        );
+        return updated;
+      } catch (err) {
+        const msg =
+          err instanceof Error ? err.message : "Error al abrir la cápsula";
+        setError(msg);
+        throw err;
+      }
+    },
+    [repository],
+  );
+
+  /**
    * Convenience action to break the wax seal and unseal the letter.
    */
   const breakWaxSeal = useCallback(
@@ -405,6 +434,7 @@ export function TimeEchoProvider({
       archiveCapsule,
       restoreCapsule,
       deleteCapsule,
+      openCapsule,
       breakWaxSeal,
       resetVault,
       unlockedStampIds,
@@ -428,6 +458,7 @@ export function TimeEchoProvider({
       archiveCapsule,
       restoreCapsule,
       deleteCapsule,
+      openCapsule,
       breakWaxSeal,
       resetVault,
       unlockedStampIds,

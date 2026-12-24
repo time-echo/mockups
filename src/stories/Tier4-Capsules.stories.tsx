@@ -55,6 +55,15 @@ export const ComposerForm: Story = {
   ),
 };
 
+export const ComposerToRecipient: Story = {
+  name: "Composer Form (To Another Recipient)",
+  render: () => (
+    <div className="max-w-5xl mx-auto p-6">
+      <LetterComposerForm isAuthenticated initialRecipientMode="other" />
+    </div>
+  ),
+};
+
 const InspireMeInteractiveDemo = () => {
   const { t, locale } = useTimeEcho();
   const [draft, setDraft] = useState("");

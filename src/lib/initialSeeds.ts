@@ -491,6 +491,171 @@ No predictions and no scales this time—just a reminder to pause, breathe, and 
     emotionalSnapshot: null,
     predictions: [],
   },
+
+  // --------------------------------------------------------------------------
+  // Seed 8: Sent to Another Recipient — In Transit (Pending, cancellable)
+  // --------------------------------------------------------------------------
+  {
+    id: "capsule-sent-transit-2027",
+    docketNumber: "TE-00612",
+    title: "Para Sofía en su cumpleaños 30",
+    content: `Querida Sofía:
+
+Te escribo esto un año antes de que cumplas treinta, justo después de aquel café largo en el que nos reímos hasta que cerró el lugar.
+
+Quería dejar guardadas estas palabras para que te encuentren de sorpresa el día de tu cumpleaños: gracias por ser casa en los días inciertos y por celebrar cada pequeño avance como si fuera inmenso.
+
+Espero que hoy estés brindando rodeada de quienes te quieren. Nunca pierdas esa risa contagiosa.`,
+    email: "yo.del.futuro@timeecho.internal",
+    recipientEmail: "sofia.mendez@example.com",
+    recipientName: "Sofía Méndez",
+    senderName: "Juan",
+    isRecipientLetter: true,
+    viewerRole: "sender",
+    recipientArchivedAt: null,
+    sharedAccessToken: "demo-sofia-birthday-2027",
+    scheduledAt: "2027-08-14T12:00:00.000Z",
+    deliveredAt: null,
+    openedAt: null,
+    queuedAt: null,
+    status: "pending",
+    language: "es",
+    timezone: "America/Bogota",
+    revealHappiness: null,
+    revealAnxiety: null,
+    revealMotivation: null,
+    isWaxBroken: false,
+    createdAt: "2026-08-14T18:20:00.000Z",
+    updatedAt: "2026-08-14T18:20:00.000Z",
+    stampId: "rainy-afternoon",
+    emotionalSnapshot: null,
+    predictions: [],
+  },
+
+  // --------------------------------------------------------------------------
+  // Seed 9: Sent to Another Recipient — Delivered (Read-only archival copy)
+  // --------------------------------------------------------------------------
+  {
+    id: "capsule-sent-delivered-2025",
+    docketNumber: "TE-00588",
+    title: "For Mateo, one year after graduation",
+    content: `Hey Mateo,
+
+I sealed this the night you walked across the stage. You looked equal parts exhausted and proud, and I wanted you to have a reminder a full year later of how hard you worked to get there.
+
+Wherever this first year took you—whether the plan held or took three unexpected turns—I hope you pause tonight and take in how much ground you've covered.
+
+Proud of you always,
+Juan`,
+    email: "future.self@timeecho.internal",
+    recipientEmail: "mateo.rivas@example.com",
+    recipientName: "Mateo Rivas",
+    senderName: "Juan",
+    isRecipientLetter: true,
+    viewerRole: "sender",
+    recipientArchivedAt: null,
+    sharedAccessToken: "demo-mateo-grad-2025",
+    scheduledAt: "2025-06-18T10:00:00.000Z",
+    deliveredAt: "2025-06-18T10:00:00.000Z",
+    openedAt: "2025-06-18T14:22:00.000Z",
+    queuedAt: "2025-06-18T09:59:00.000Z",
+    status: "opened",
+    language: "en",
+    timezone: "America/New_York",
+    revealHappiness: null,
+    revealAnxiety: null,
+    revealMotivation: null,
+    isWaxBroken: true,
+    createdAt: "2024-06-18T21:15:00.000Z",
+    updatedAt: "2025-06-18T14:22:00.000Z",
+    stampId: "something-growing",
+    emotionalSnapshot: null,
+    predictions: [],
+  },
+
+  // --------------------------------------------------------------------------
+  // Seed 10: Received from Someone Else — Delivered & Unopened (Wax sealed)
+  // --------------------------------------------------------------------------
+  {
+    id: "capsule-received-unopened-2026",
+    docketNumber: "TE-00704",
+    title: "A quiet note from our autumn in Lisbon",
+    content: `Dear friend,
+
+I wrote this at the corner table of that little bakery near Alfama while the rain tapped on the window. You were telling me about the project you were finally going to start, and your eyes lit up in a way I didn't want either of us to forget.
+
+By the time this arrives in your inbox, a whole year will have passed. I hope you kept going on the days it felt slow, and that you still take your coffee unhurried.
+
+Call me when you break the seal—I want to hear everything.
+
+Warmly,
+Elena`,
+    email: "elena.vargas@example.com",
+    recipientEmail: "future.self@timeecho.internal",
+    recipientName: "Juan",
+    senderName: "Elena Vargas",
+    isRecipientLetter: true,
+    viewerRole: "recipient",
+    recipientArchivedAt: null,
+    sharedAccessToken: "demo-elena-letter",
+    scheduledAt: "2026-10-12T10:00:00.000Z",
+    deliveredAt: "2026-10-12T10:00:00.000Z",
+    openedAt: null,
+    queuedAt: "2026-10-12T09:59:00.000Z",
+    status: "delivered",
+    language: "en",
+    timezone: "Europe/Lisbon",
+    revealHappiness: null,
+    revealAnxiety: null,
+    revealMotivation: null,
+    isWaxBroken: false,
+    createdAt: "2025-10-12T16:40:00.000Z",
+    updatedAt: "2026-10-12T10:00:00.000Z",
+    stampId: "morning-coffee",
+    emotionalSnapshot: null,
+    predictions: [],
+  },
+
+  // --------------------------------------------------------------------------
+  // Seed 11: Received from Someone Else — Already Opened
+  // --------------------------------------------------------------------------
+  {
+    id: "capsule-received-opened-2025",
+    docketNumber: "TE-00641",
+    title: "Gracias por aquel fin de semana en la montaña",
+    content: `Hola:
+
+Sellé esta carta el domingo por la noche al volver de la cabaña. A veces la rutina pasa tan rápido que olvidamos agradecer las conversaciones largas alrededor del fuego.
+
+Quería que meses después te llegara este recordatorio inesperado: tu amistad ha sido uno de los regalos más tranquilos y valiosos de este año.
+
+Un abrazo grande desde el pasado,
+Marco`,
+    email: "marco.silva@example.com",
+    recipientEmail: "yo.del.futuro@timeecho.internal",
+    recipientName: "Juan",
+    senderName: "Marco Silva",
+    isRecipientLetter: true,
+    viewerRole: "recipient",
+    recipientArchivedAt: null,
+    sharedAccessToken: "demo-marco-letter",
+    scheduledAt: "2025-09-05T10:00:00.000Z",
+    deliveredAt: "2025-09-05T10:00:00.000Z",
+    openedAt: "2025-09-06T09:15:00.000Z",
+    queuedAt: "2025-09-05T09:59:00.000Z",
+    status: "opened",
+    language: "es",
+    timezone: "America/Bogota",
+    revealHappiness: null,
+    revealAnxiety: null,
+    revealMotivation: null,
+    isWaxBroken: true,
+    createdAt: "2025-03-05T20:10:00.000Z",
+    updatedAt: "2025-09-06T09:15:00.000Z",
+    stampId: "personal-journal",
+    emotionalSnapshot: null,
+    predictions: [],
+  },
 ];
 
 /**

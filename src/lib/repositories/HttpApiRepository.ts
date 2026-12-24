@@ -1,6 +1,7 @@
 import { ICapsuleRepository } from "./ICapsuleRepository";
 import {
   Letter,
+  SharedLetter,
   CreateLetterInput,
   UpdateRealityInput,
   Prediction,
@@ -42,6 +43,18 @@ interface RawLetterResponse {
   emotionalSnapshot?: any;
   predictions?: any[];
   note?: string | null;
+  recipient_email?: string | null;
+  recipientEmail?: string | null;
+  recipient_name?: string | null;
+  recipientName?: string | null;
+  sender_name?: string | null;
+  senderName?: string | null;
+  is_recipient_letter?: boolean;
+  isRecipientLetter?: boolean;
+  viewer_role?: string;
+  viewerRole?: string;
+  recipient_archived_at?: string | null;
+  recipientArchivedAt?: string | null;
 }
 
 /**
@@ -131,6 +144,18 @@ export class HttpApiRepository implements ICapsuleRepository {
       emotionalSnapshot,
       predictions,
       note: data.note ?? null,
+      recipientEmail: data.recipientEmail ?? data.recipient_email ?? null,
+      recipientName: data.recipientName ?? data.recipient_name ?? null,
+      senderName: data.senderName ?? data.sender_name ?? null,
+      isRecipientLetter: Boolean(
+        data.isRecipientLetter ??
+          data.is_recipient_letter ??
+          (data.recipientEmail || data.recipient_email),
+      ),
+      viewerRole:
+        (data.viewerRole ?? data.viewer_role) as Letter["viewerRole"],
+      recipientArchivedAt:
+        data.recipientArchivedAt ?? data.recipient_archived_at ?? null,
     };
   }
 
@@ -189,6 +214,13 @@ export class HttpApiRepository implements ICapsuleRepository {
         scheduled_at: input.scheduledAt,
         language: input.language || "es",
         timezone: input.timezone || "UTC",
+        ...(input.recipientEmail
+          ? {
+              recipient_email: input.recipientEmail,
+              recipient_name: input.recipientName,
+              sender_name: input.senderName,
+            }
+          : {}),
         ...(input.emotionalSnapshot
           ? {
               emotional_snapshot_attributes: {
@@ -277,6 +309,35 @@ export class HttpApiRepository implements ICapsuleRepository {
       `/letters/${encodeURIComponent(id)}`,
       {
         method: "DELETE",
+      },
+    );
+  }
+
+  async openLetter(id: string): Promise<Letter> {
+    const data = await this.request<RawLetterResponse>(
+      `/letters/${encodeURIComponent(id)}/open`,
+      {
+        method: "POST",
+      },
+    );
+    return this.mapResponseToDomain(data);
+  }
+
+  async getSharedByToken(token: string): Promise<SharedLetter | null> {
+    try {
+      return await this.request<SharedLetter>(
+        `/shared-letters/${encodeURIComponent(token)}`,
+      );
+    } catch {
+      return null;
+    }
+  }
+
+  async openSharedByToken(token: string): Promise<SharedLetter> {
+    return this.request<SharedLetter>(
+      `/shared-letters/${encodeURIComponent(token)}/open`,
+      {
+        method: "POST",
       },
     );
   }

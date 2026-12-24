@@ -7,13 +7,16 @@ import {
   SpecialDateSelector,
   getSpecialDateBySlug,
 } from "@/features/special-dates";
+import { RecipientMode } from "@/types/timeecho";
 
 export interface NewLetterPageProps {
   initialSpecialDateSlug?: string | null;
+  initialRecipientMode?: RecipientMode;
 }
 
 export default function NewLetterPage({
   initialSpecialDateSlug = null,
+  initialRecipientMode,
 }: NewLetterPageProps = {}) {
   const { locale } = useTimeEcho();
   const [selectedSpecialDateSlug, setSelectedSpecialDateSlug] = useState<
@@ -36,9 +39,10 @@ export default function NewLetterPage({
       />
 
       <LetterComposerForm
-        key={selectedSpecialDate?.slug ?? "standard"}
+        key={`${selectedSpecialDate?.slug ?? "standard"}-${initialRecipientMode ?? "default"}`}
         isAuthenticated
         specialDate={selectedSpecialDate}
+        initialRecipientMode={initialRecipientMode}
       />
     </div>
   );

@@ -4,7 +4,9 @@ import { AppShell } from "@/components/layout/AppShell";
 import HomePage from "@/app/page";
 import SpecialDateLandingPage from "@/app/special-dates/[slug]/page";
 import NewLetterPage from "@/app/letters/new/page";
+import LetterSuccessPage from "@/app/letters/success/page";
 import LetterDetailPage from "@/app/letters/[id]/page";
+import SharedLetterPage from "@/app/letters/shared/[token]/page";
 import DashboardPage from "@/app/dashboard/page";
 import AnalyticsPage from "@/app/analytics/page";
 import SettingsPage from "@/app/settings/page";
@@ -111,6 +113,22 @@ export const Landing_V2: Story = {
   },
 };
 
+export const Landing_V2_ToRecipient: Story = {
+  name: "Landing-V2-ToRecipient",
+  render: () => (
+    <AppShell>
+      <HomePage initialRecipientMode="other" />
+    </AppShell>
+  ),
+  parameters: {
+    nextjs: {
+      navigation: {
+        pathname: "/",
+      },
+    },
+  },
+};
+
 export const SpecialDate_NewYearsDay: Story = {
   name: "SpecialDate-NewYearsDay",
   render: () => <InteractiveSpecialDateFrame initialSlug="new-years-day" />,
@@ -150,6 +168,25 @@ export const SpecialDate_Anniversary: Story = {
 export const SpecialDate_Christmas: Story = {
   name: "SpecialDate-Christmas",
   render: () => <InteractiveSpecialDateFrame initialSlug="christmas" />,
+  parameters: {
+    nextjs: {
+      navigation: {
+        pathname: "/special-dates/christmas",
+      },
+    },
+  },
+};
+
+export const SpecialDate_Christmas_ToRecipient: Story = {
+  name: "SpecialDate-Christmas-ToRecipient",
+  render: () => (
+    <AppShell>
+      <SpecialDateLandingPage
+        params={getSlugParams("christmas")}
+        initialRecipientMode="other"
+      />
+    </AppShell>
+  ),
   parameters: {
     nextjs: {
       navigation: {
@@ -202,6 +239,48 @@ export const Composer_SpecialDate: Story = {
     },
   },
 };
+
+export const Composer_ToRecipient: Story = {
+  name: "Composer-ToRecipient",
+  render: () => (
+    <AppShell>
+      <NewLetterPage initialRecipientMode="other" />
+    </AppShell>
+  ),
+  parameters: {
+    nextjs: {
+      navigation: {
+        pathname: "/letters/new",
+      },
+    },
+  },
+};
+
+export const Success_ToRecipient: Story = {
+  name: "Success-ToRecipient",
+  render: () => (
+    <AppShell>
+      <LetterSuccessPage initialLetterId="capsule-sent-transit-2027" />
+    </AppShell>
+  ),
+  parameters: {
+    nextjs: {
+      navigation: {
+        pathname: "/letters/success",
+      },
+    },
+  },
+};
+
+const sentSealedParams = Promise.resolve({ id: "capsule-sent-transit-2027" });
+const sentDeliveredParams = Promise.resolve({
+  id: "capsule-sent-delivered-2025",
+});
+const receivedSealedParams = Promise.resolve({
+  id: "capsule-received-unopened-2026",
+});
+const sharedSealedParams = Promise.resolve({ token: "demo-elena-letter" });
+const sharedOpenedParams = Promise.resolve({ token: "demo-marco-letter" });
 
 const sealedLetterParams = Promise.resolve({ id: "capsule-unlocked-2024" });
 const sealedPredictionsOnlyParams = Promise.resolve({
@@ -304,6 +383,118 @@ export const Vault_Grid: Story = {
     nextjs: {
       navigation: {
         pathname: "/dashboard",
+      },
+    },
+  },
+};
+
+export const Vault_SentToOthers: Story = {
+  name: "Vault-SentToOthers",
+  render: () => (
+    <AppShell>
+      <DashboardPage initialTab="sent" />
+    </AppShell>
+  ),
+  parameters: {
+    nextjs: {
+      navigation: {
+        pathname: "/dashboard",
+      },
+    },
+  },
+};
+
+export const Vault_Received: Story = {
+  name: "Vault-Received",
+  render: () => (
+    <AppShell>
+      <DashboardPage initialTab="received" />
+    </AppShell>
+  ),
+  parameters: {
+    nextjs: {
+      navigation: {
+        pathname: "/dashboard",
+      },
+    },
+  },
+};
+
+export const Letter_Sent_Sealed: Story = {
+  name: "Letter-Sent-Sealed",
+  render: () => (
+    <AppShell>
+      <LetterDetailPage params={sentSealedParams} />
+    </AppShell>
+  ),
+  parameters: {
+    nextjs: {
+      navigation: {
+        pathname: "/letters/capsule-sent-transit-2027",
+      },
+    },
+  },
+};
+
+export const Letter_Sent_Delivered: Story = {
+  name: "Letter-Sent-Delivered",
+  render: () => (
+    <AppShell>
+      <LetterDetailPage params={sentDeliveredParams} />
+    </AppShell>
+  ),
+  parameters: {
+    nextjs: {
+      navigation: {
+        pathname: "/letters/capsule-sent-delivered-2025",
+      },
+    },
+  },
+};
+
+export const Letter_Received_Sealed: Story = {
+  name: "Letter-Received-Sealed",
+  render: () => (
+    <AppShell>
+      <LetterDetailPage params={receivedSealedParams} />
+    </AppShell>
+  ),
+  parameters: {
+    nextjs: {
+      navigation: {
+        pathname: "/letters/capsule-received-unopened-2026",
+      },
+    },
+  },
+};
+
+export const SharedLetter_Sealed: Story = {
+  name: "SharedLetter-Sealed",
+  render: () => (
+    <AppShell>
+      <SharedLetterPage params={sharedSealedParams} />
+    </AppShell>
+  ),
+  parameters: {
+    nextjs: {
+      navigation: {
+        pathname: "/letters/shared/demo-elena-letter",
+      },
+    },
+  },
+};
+
+export const SharedLetter_Opened: Story = {
+  name: "SharedLetter-Opened",
+  render: () => (
+    <AppShell>
+      <SharedLetterPage params={sharedOpenedParams} />
+    </AppShell>
+  ),
+  parameters: {
+    nextjs: {
+      navigation: {
+        pathname: "/letters/shared/demo-marco-letter",
       },
     },
   },

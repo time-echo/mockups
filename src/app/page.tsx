@@ -3,7 +3,11 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useTimeEcho } from "@/lib/context/TimeEchoContext";
-import { PredictionCategory, SpecialDateItem } from "@/types/timeecho";
+import {
+  PredictionCategory,
+  RecipientMode,
+  SpecialDateItem,
+} from "@/types/timeecho";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -15,6 +19,9 @@ import {
   ChevronRight,
   RotateCw,
   ExternalLink,
+  User,
+  Send,
+  Gift,
 } from "lucide-react";
 import { cn, formatLocaleDate } from "@/lib/utils";
 import { Stamp, StampPickerModal } from "@/components/stamps";
@@ -28,13 +35,21 @@ import {
   getRandomInspiration,
   getLocalizedInspirationText,
 } from "@/features/capsules";
-import { SpecialDatesSection } from "@/features/special-dates";
+import {
+  SpecialDatesSection,
+  SpecialDateSelector,
+  getSpecialDateBySlug,
+} from "@/features/special-dates";
 
 export interface HomePageProps {
   onSelectSpecialDate?: (specialDate: SpecialDateItem) => void;
+  initialRecipientMode?: RecipientMode;
 }
 
-export default function HomePage({ onSelectSpecialDate }: HomePageProps = {}) {
+export default function HomePage({
+  onSelectSpecialDate,
+  initialRecipientMode = "self",
+}: HomePageProps = {}) {
   const router = useRouter();
   const { locale, createCapsule, t } = useTimeEcho();
 
@@ -54,7 +69,11 @@ export default function HomePage({ onSelectSpecialDate }: HomePageProps = {}) {
     window.addEventListener("hashchange", scrollToHash);
     window.addEventListener("popstate", scrollToHash);
 
-    return () => {
+    const isToOther = recipientMode === "other";
+  const displayRecipientName =
+    recipientName.trim() || t("recipient.composer.surpriseDefaultName");
+
+  return () => {
       cancelAnimationFrame(frameId);
       clearTimeout(timeoutId);
       window.removeEventListener("hashchange", scrollToHash);
@@ -64,6 +83,12 @@ export default function HomePage({ onSelectSpecialDate }: HomePageProps = {}) {
 
   const [content, setContent] = useState("");
   const [email, setEmail] = useState("");
+  const [recipientMode, setRecipientMode] = useState<RecipientMode>(
+    initialRecipientMode,
+  );
+  const [recipientName, setRecipientName] = useState("");
+  const [recipientEmail, setRecipientEmail] = useState("");
+  const [senderName, setSenderName] = useState("");
   const [selectedHorizonDays, setSelectedHorizonDays] = useState<number>(365);
   const [minCustomDate] = useState(() => {
     const d = new Date();
@@ -157,7 +182,12 @@ export default function HomePage({ onSelectSpecialDate }: HomePageProps = {}) {
       return;
     }
 
-    if (!email.trim()) return;
+    const isToOther = recipientMode === "other";
+    if (isToOther) {
+      if (!recipientEmail.trim()) return;
+    } else {
+      if (!email.trim()) return;
+    }
 
     setIsSubmitting(true);
 
@@ -177,24 +207,48 @@ export default function HomePage({ onSelectSpecialDate }: HomePageProps = {}) {
     const predictionsList: Array<{
       category: PredictionCategory;
       prediction: string;
-    }> = [
-      { category: "city" as const, prediction: predictionCity },
-      { category: "career" as const, prediction: predictionCareer },
-      { category: "salary" as const, prediction: predictionSalary },
-      { category: "relationship" as const, prediction: predictionRelationship },
-      { category: "achievement" as const, prediction: predictionAchievement },
-    ].filter((p) => p.prediction.trim().length > 0);
+    }> = isToOther
+      ? []
+      : [
+          { category: "city" as const, prediction: predictionCity },
+          { category: "career" as const, prediction: predictionCareer },
+          { category: "salary" as const, prediction: predictionSalary },
+          {
+            category: "relationship" as const,
+            prediction: predictionRelationship,
+          },
+          {
+            category: "achievement" as const,
+            prediction: predictionAchievement,
+          },
+        ].filter((p) => p.prediction.trim().length > 0);
 
     const hasEmotionalSnapshot =
-      happiness !== null || anxiety !== null || motivation !== null;
+      !isToOther &&
+      (happiness !== null || anxiety !== null || motivation !== null);
 
     try {
+      const resolvedRecipientName = recipientName.trim();
       const createdLetter = await createCapsule({
-        title: t("landing.defaultTitle"),
+        title: isToOther
+          ? t("recipient.success.title", {
+              name:
+                resolvedRecipientName || t("recipient.someoneSpecial"),
+            })
+          : t("landing.defaultTitle"),
         content,
-        email,
+        email: isToOther
+          ? email.trim() || "yo.del.futuro@timeecho.internal"
+          : email,
         scheduledAt: scheduledDateStr,
         stampId: selectedStampId || undefined,
+        ...(isToOther
+          ? {
+              recipientEmail: recipientEmail.trim().toLowerCase(),
+              recipientName: resolvedRecipientName || undefined,
+              senderName: senderName.trim() || undefined,
+            }
+          : {}),
         ...(hasEmotionalSnapshot
           ? {
               emotionalSnapshot: {
@@ -240,6 +294,10 @@ export default function HomePage({ onSelectSpecialDate }: HomePageProps = {}) {
       : charCount < 80
         ? t("landing.counterProgress", { remaining: 80 - charCount })
         : t("landing.counterReady", { count: charCount });
+
+  const isToOther = recipientMode === "other";
+  const displayRecipientName =
+    recipientName.trim() || t("recipient.composer.surpriseDefaultName");
 
   return (
     <div className="space-y-24 max-w-6xl mx-auto -mt-4 font-ui animate-fade-in text-foreground">
@@ -321,7 +379,21 @@ export default function HomePage({ onSelectSpecialDate }: HomePageProps = {}) {
           </ul>
         </div>
 
-        <div className="lg:col-span-7 paper-sheet rounded-xs p-4 sm:p-8 space-y-6 border border-crease">
+        <div className="lg:col-span-7 space-y-4">
+          <SpecialDateSelector
+            selectedSlug={null}
+            onChange={(slug) => {
+              if (!slug) return;
+              const selected = getSpecialDateBySlug(slug, locale);
+              if (selected && onSelectSpecialDate) {
+                onSelectSpecialDate(selected);
+              } else {
+                router.push(`/special-dates/${slug}`);
+              }
+            }}
+          />
+
+          <div className="paper-sheet rounded-xs p-4 sm:p-8 space-y-6 border border-crease">
           <div className="flex items-start justify-between border-b border-crease pb-4 gap-4">
             <div>
               <h2 className="font-serif-editorial text-2xl text-foreground font-semibold">
@@ -374,6 +446,49 @@ export default function HomePage({ onSelectSpecialDate }: HomePageProps = {}) {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Recipient Mode Toggle at the top of the letter */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-crease pb-4">
+              <span className="text-xs font-letter uppercase tracking-wider font-semibold text-foreground-muted">
+                {t("recipient.composer.toggleLabel")}
+              </span>
+              <div
+                role="tablist"
+                aria-label={t("recipient.composer.toggleLabel")}
+                className="inline-grid grid-cols-2 rounded-xs border border-crease bg-manila/40 p-1 gap-1"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={!isToOther}
+                  onClick={() => setRecipientMode("self")}
+                  className={cn(
+                    "inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xs text-xs font-letter font-semibold uppercase tracking-wider transition-all cursor-pointer",
+                    !isToOther
+                      ? "bg-wax text-on-wax shadow-2xs"
+                      : "text-foreground-muted hover:text-foreground hover:bg-manila/60",
+                  )}
+                >
+                  <User size={14} />
+                  <span>{t("recipient.composer.toMyself")}</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={isToOther}
+                  onClick={() => setRecipientMode("other")}
+                  className={cn(
+                    "inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xs text-xs font-letter font-semibold uppercase tracking-wider transition-all cursor-pointer",
+                    isToOther
+                      ? "bg-wax text-on-wax shadow-2xs"
+                      : "text-foreground-muted hover:text-foreground hover:bg-manila/60",
+                  )}
+                >
+                  <Send size={14} />
+                  <span>{t("recipient.composer.toSomeoneElse")}</span>
+                </button>
+              </div>
+            </div>
+
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <label
@@ -415,9 +530,11 @@ export default function HomePage({ onSelectSpecialDate }: HomePageProps = {}) {
                 placeholder={
                   selectedPrompt
                     ? ""
-                    : t("landing.letterPlaceholderGuide", {
-                        horizon: letterPlaceholderHorizon,
-                      })
+                    : isToOther
+                      ? t("recipient.composer.contentPlaceholder")
+                      : t("landing.letterPlaceholderGuide", {
+                          horizon: letterPlaceholderHorizon,
+                        })
                 }
                 rows={7}
                 maxLength={2000}
@@ -442,7 +559,13 @@ export default function HomePage({ onSelectSpecialDate }: HomePageProps = {}) {
                 />
               </div>
               <div className="flex justify-between items-start gap-3 text-[11px] font-letter text-foreground-muted pt-1">
-                <span className="italic">{t("landing.onlyYouCanSee")}</span>
+                <span className="italic">
+                  {isToOther
+                    ? t("recipient.composer.contentPrivacyNote", {
+                        name: displayRecipientName,
+                      })
+                    : t("landing.onlyYouCanSee")}
+                </span>
                 <span
                   id="landing-content-counter"
                   className={cn(
@@ -564,6 +687,8 @@ export default function HomePage({ onSelectSpecialDate }: HomePageProps = {}) {
               )}
             </div>
 
+            {!isToOther && (
+              <>
             <div className="border-t border-crease pt-5 space-y-4">
               <div className="border-b border-crease pb-2 space-y-0.5">
                 <h3 className="font-serif-editorial text-lg font-semibold text-foreground">
@@ -702,42 +827,154 @@ export default function HomePage({ onSelectSpecialDate }: HomePageProps = {}) {
                 </div>
               </div>
             </div>
+              </>
+            )}
 
-            <div className="space-y-2.5 pt-1">
-              <label
-                htmlFor="landing-email"
-                className="text-xs font-letter font-semibold text-foreground uppercase tracking-wider block"
-              >
-                {t("landing.whereDeliverEmail")}
-              </label>
-              <div className="flex flex-col sm:flex-row gap-2.5">
-                <input
-                  id="landing-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder={t("landing.emailPlaceholder")}
-                  required
-                  className="w-full paper-sheet rounded-xs px-3.5 py-2.5 text-base sm:text-xs font-letter text-foreground border border-crease placeholder:text-foreground-muted focus:border-wax focus:outline-none min-h-[44px]"
-                  autoComplete="email"
-                  inputMode="email"
-                />
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className={cn(
-                    "bg-wax hover:bg-wax-hover text-on-wax rounded-xs px-6 py-3 text-xs font-semibold tracking-widest uppercase font-letter inline-flex items-center justify-center gap-2 border-none shadow-xs shrink-0 min-h-[44px] cursor-pointer transition-colors",
-                    isSubmitting && "opacity-60 cursor-not-allowed",
-                  )}
-                >
-                  <span>
-                    {isSubmitting
-                      ? t("landing.sealing")
-                      : t("landing.sealAndSend")}
-                  </span>
-                  <Mail size={15} />
-                </button>
-              </div>
+            {/* Delivery & Recipient Section */}
+            <div className="border-t border-crease pt-5 space-y-4">
+              {isToOther ? (
+                <div className="archival-folder rounded-xs border border-manila-border p-4 space-y-3.5 animate-fade-in">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div className="space-y-1">
+                      <label
+                        htmlFor="landing-recipient-name"
+                        className="text-[11px] font-letter uppercase tracking-wider font-semibold text-foreground-muted block"
+                      >
+                        {t("recipient.composer.recipientNameLabel")}
+                      </label>
+                      <input
+                        id="landing-recipient-name"
+                        type="text"
+                        value={recipientName}
+                        onChange={(e) => setRecipientName(e.target.value)}
+                        placeholder={t(
+                          "recipient.composer.recipientNamePlaceholder",
+                        )}
+                        maxLength={80}
+                        className="w-full paper-sheet border border-crease rounded-xs px-3 py-2.5 min-h-[44px] text-base sm:text-xs font-letter text-foreground placeholder:text-foreground-muted/50 focus:border-wax focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label
+                        htmlFor="landing-sender-name"
+                        className="text-[11px] font-letter uppercase tracking-wider font-semibold text-foreground-muted block"
+                      >
+                        {t("recipient.composer.senderNameLabel")}
+                      </label>
+                      <input
+                        id="landing-sender-name"
+                        type="text"
+                        value={senderName}
+                        onChange={(e) => setSenderName(e.target.value)}
+                        placeholder={t(
+                          "recipient.composer.senderNamePlaceholder",
+                        )}
+                        maxLength={80}
+                        className="w-full paper-sheet border border-crease rounded-xs px-3 py-2.5 min-h-[44px] text-base sm:text-xs font-letter text-foreground placeholder:text-foreground-muted/50 focus:border-wax focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="landing-recipient-email"
+                      className="text-xs font-letter font-semibold text-foreground uppercase tracking-wider block"
+                    >
+                      {t("recipient.composer.recipientEmailLabel")} *
+                    </label>
+                    <div className="flex flex-col sm:flex-row gap-2.5">
+                      <input
+                        id="landing-recipient-email"
+                        type="email"
+                        value={recipientEmail}
+                        onChange={(e) => setRecipientEmail(e.target.value)}
+                        placeholder={t(
+                          "recipient.composer.recipientEmailPlaceholder",
+                        )}
+                        required
+                        className="w-full paper-sheet rounded-xs px-3.5 py-2.5 text-base sm:text-xs font-letter text-foreground border border-crease placeholder:text-foreground-muted focus:border-wax focus:outline-none min-h-[44px]"
+                        autoComplete="email"
+                        inputMode="email"
+                      />
+                      <button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className={cn(
+                          "bg-wax hover:bg-wax-hover text-on-wax rounded-xs px-6 py-3 text-xs font-semibold tracking-widest uppercase font-letter inline-flex items-center justify-center gap-2 border-none shadow-xs shrink-0 min-h-[44px] cursor-pointer transition-colors",
+                          isSubmitting && "opacity-60 cursor-not-allowed",
+                        )}
+                      >
+                        <span>
+                          {isSubmitting
+                            ? t("landing.sealing")
+                            : recipientName.trim()
+                              ? t("recipient.composer.submitButton", {
+                                  name: recipientName.trim(),
+                                })
+                              : t("recipient.composer.submitButtonGeneric")}
+                        </span>
+                        <Mail size={15} />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-2.5 pt-2 border-t border-manila-border text-xs font-letter text-foreground-muted">
+                    <Gift size={15} className="text-wax shrink-0 mt-0.5" />
+                    <div className="space-y-0.5">
+                      <p className="font-semibold text-foreground uppercase tracking-wider text-[10px]">
+                        {t("recipient.composer.surpriseTitle")}
+                      </p>
+                      <p className="leading-relaxed">
+                        {t("recipient.composer.surpriseNotice", {
+                          name: displayRecipientName,
+                          date: letterPlaceholderHorizon,
+                        })}
+                      </p>
+                      <p className="text-[11px] text-foreground-muted/85 pt-0.5">
+                        {t("recipient.composer.landingAuthNote")}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  <label
+                    htmlFor="landing-email"
+                    className="text-xs font-letter font-semibold text-foreground uppercase tracking-wider block"
+                  >
+                    {t("landing.whereDeliverEmail")}
+                  </label>
+                  <div className="flex flex-col sm:flex-row gap-2.5">
+                    <input
+                      id="landing-email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder={t("landing.emailPlaceholder")}
+                      required
+                      className="w-full paper-sheet rounded-xs px-3.5 py-2.5 text-base sm:text-xs font-letter text-foreground border border-crease placeholder:text-foreground-muted focus:border-wax focus:outline-none min-h-[44px]"
+                      autoComplete="email"
+                      inputMode="email"
+                    />
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className={cn(
+                        "bg-wax hover:bg-wax-hover text-on-wax rounded-xs px-6 py-3 text-xs font-semibold tracking-widest uppercase font-letter inline-flex items-center justify-center gap-2 border-none shadow-xs shrink-0 min-h-[44px] cursor-pointer transition-colors",
+                        isSubmitting && "opacity-60 cursor-not-allowed",
+                      )}
+                    >
+                      <span>
+                        {isSubmitting
+                          ? t("landing.sealing")
+                          : t("landing.sealAndSend")}
+                      </span>
+                      <Mail size={15} />
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
 
             <p className="flex items-center gap-2.5 text-[11px] font-letter text-foreground-muted">
@@ -752,6 +989,7 @@ export default function HomePage({ onSelectSpecialDate }: HomePageProps = {}) {
               <span>{t("landing.privateAndEncrypted")}</span>
             </div>
           </form>
+          </div>
         </div>
       </section>
 
