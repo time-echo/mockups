@@ -1,5 +1,6 @@
 import {
   Letter,
+  SharedLetter,
   CreateLetterInput,
   UpdateRealityInput,
   LetterStatus,
@@ -69,24 +70,42 @@ class MockApiStore {
     const capsuleId = `capsule-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
     const docketNumber = this.generateDocketNumber();
 
-    const newPredictions: Prediction[] = input.predictions.map((p, index) => ({
-      id: `pred-${Date.now()}-${index + 1}`,
-      letterId: capsuleId,
-      category: p.category,
-      prediction: p.prediction,
-      reality: null,
-      matched: null,
-      outcome: "pending",
-      createdAt: now.toISOString(),
-      updatedAt: now.toISOString(),
-    }));
+    const normalizedEmail = input.email.trim().toLowerCase();
+    const rawRecipientEmail = input.recipientEmail?.trim().toLowerCase() || "";
+    const isRecipientLetter =
+      Boolean(rawRecipientEmail) && rawRecipientEmail !== normalizedEmail;
+
+    const newPredictions: Prediction[] = isRecipientLetter
+      ? []
+      : input.predictions.map((p, index) => ({
+          id: `pred-${Date.now()}-${index + 1}`,
+          letterId: capsuleId,
+          category: p.category,
+          prediction: p.prediction,
+          reality: null,
+          matched: null,
+          outcome: "pending",
+          createdAt: now.toISOString(),
+          updatedAt: now.toISOString(),
+        }));
 
     const newLetter: Letter = {
       id: capsuleId,
       docketNumber,
       title: input.title.trim(),
       content: input.content.trim(),
-      email: input.email.trim(),
+      email: normalizedEmail || "yo.del.futuro@timeecho.internal",
+      recipientEmail: isRecipientLetter ? rawRecipientEmail : null,
+      recipientName: isRecipientLetter
+        ? input.recipientName?.trim() || null
+        : null,
+      senderName: isRecipientLetter ? input.senderName?.trim() || null : null,
+      isRecipientLetter,
+      viewerRole: isRecipientLetter ? "sender" : "self",
+      recipientArchivedAt: null,
+      sharedAccessToken: isRecipientLetter
+        ? `shared-${capsuleId}`
+        : null,
       scheduledAt: scheduledDate.toISOString(),
       deliveredAt: isImmediate ? now.toISOString() : null,
       openedAt: null,
@@ -103,17 +122,18 @@ class MockApiStore {
       isWaxBroken: false,
       createdAt: now.toISOString(),
       updatedAt: now.toISOString(),
-      emotionalSnapshot: input.emotionalSnapshot
-        ? {
-            id: `snap-${Date.now()}`,
-            letterId: capsuleId,
-            happinessLevel: input.emotionalSnapshot.happinessLevel,
-            anxietyLevel: input.emotionalSnapshot.anxietyLevel,
-            motivationLevel: input.emotionalSnapshot.motivationLevel,
-            createdAt: now.toISOString(),
-            updatedAt: now.toISOString(),
-          }
-        : null,
+      emotionalSnapshot:
+        !isRecipientLetter && input.emotionalSnapshot
+          ? {
+              id: `snap-${Date.now()}`,
+              letterId: capsuleId,
+              happinessLevel: input.emotionalSnapshot.happinessLevel,
+              anxietyLevel: input.emotionalSnapshot.anxietyLevel,
+              motivationLevel: input.emotionalSnapshot.motivationLevel,
+              createdAt: now.toISOString(),
+              updatedAt: now.toISOString(),
+            }
+          : null,
       predictions: newPredictions,
       stampId: input.stampId || null,
       specialDate: input.specialDate ?? null,
@@ -196,10 +216,30 @@ class MockApiStore {
       throw new Error(`Capsule with id "${id}" not found.`);
     }
 
+    const current = this.letters[index];
+    const nowIso = new Date().toISOString();
+
+    if (current.viewerRole === "recipient") {
+      const updated: Letter = {
+        ...current,
+        recipientArchivedAt: nowIso,
+        updatedAt: nowIso,
+      };
+      this.letters[index] = updated;
+      return updated;
+    }
+
+    if (
+      current.viewerRole === "sender" &&
+      (current.status === "delivered" || current.status === "opened")
+    ) {
+      throw new Error("Delivered recipient letters cannot be archived by sender.");
+    }
+
     const updated: Letter = {
-      ...this.letters[index],
+      ...current,
       status: "archived",
-      updatedAt: new Date().toISOString(),
+      updatedAt: nowIso,
     };
 
     this.letters[index] = updated;
@@ -214,6 +254,17 @@ class MockApiStore {
 
     const current = this.letters[index];
     const now = new Date();
+
+    if (current.viewerRole === "recipient") {
+      const updated: Letter = {
+        ...current,
+        recipientArchivedAt: null,
+        updatedAt: now.toISOString(),
+      };
+      this.letters[index] = updated;
+      return updated;
+    }
+
     const isPastSchedule = new Date(current.scheduledAt) <= now;
 
     let restoredStatus: LetterStatus = "pending";
@@ -264,6 +315,72 @@ class MockApiStore {
     }
 
     this.letters.splice(index, 1);
+  }
+
+  public openLetter(id: string): Letter {
+    const index = this.letters.findIndex((item) => item.id === id);
+    if (index === -1) {
+      throw new Error(`Capsule with id "${id}" not found.`);
+    }
+    const current = this.letters[index];
+    const nowIso = new Date().toISOString();
+    const updated: Letter = {
+      ...current,
+      openedAt: current.openedAt || nowIso,
+      isWaxBroken: true,
+      status: current.status === "delivered" ? "opened" : current.status,
+      updatedAt: nowIso,
+    };
+    this.letters[index] = updated;
+    return updated;
+  }
+
+  private toSharedLetter(letter: Letter): SharedLetter {
+    const isOpened = Boolean(letter.openedAt || letter.isWaxBroken);
+    return {
+      id: letter.id,
+      docketNumber: letter.docketNumber,
+      title: letter.title,
+      content: isOpened ? letter.content : null,
+      senderName: letter.senderName || "",
+      recipientName: letter.recipientName || "",
+      scheduledAt: letter.scheduledAt,
+      deliveredAt: letter.deliveredAt ?? null,
+      openedAt: letter.openedAt ?? null,
+      isWaxBroken: isOpened,
+      language: letter.language,
+      timezone: letter.timezone,
+      createdAt: letter.createdAt,
+      stampId: letter.stampId ?? null,
+      specialDate: letter.specialDate ?? null,
+      questionAnswers: isOpened ? letter.questionAnswers : undefined,
+    };
+  }
+
+  public getSharedByToken(token: string): SharedLetter | null {
+    this.reconcileDeliveryStatuses();
+    const found = this.letters.find(
+      (item) =>
+        item.sharedAccessToken === token &&
+        item.isRecipientLetter &&
+        (item.status === "delivered" || item.status === "opened"),
+    );
+    return found ? this.toSharedLetter(found) : null;
+  }
+
+  public openSharedByToken(token: string): SharedLetter {
+    this.reconcileDeliveryStatuses();
+    const index = this.letters.findIndex(
+      (item) =>
+        item.sharedAccessToken === token &&
+        item.isRecipientLetter &&
+        (item.status === "delivered" || item.status === "opened"),
+    );
+    if (index === -1) {
+      throw new Error(`Shared letter with token "${token}" not found.`);
+    }
+    const updated = this.openLetter(this.letters[index].id);
+    return this.toSharedLetter(updated);
   }
 }
 

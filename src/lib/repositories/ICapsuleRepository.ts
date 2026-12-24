@@ -1,5 +1,6 @@
 import {
   Letter,
+  SharedLetter,
   CreateLetterInput,
   UpdateRealityInput,
 } from "@/types/timeecho";
@@ -48,4 +49,19 @@ export interface ICapsuleRepository {
    */
   restore(id: string): Promise<Letter>;
   delete(id: string): Promise<void>;
+
+  /**
+   * Marks a delivered received letter as opened by breaking its wax seal.
+   */
+  openLetter?(id: string): Promise<Letter>;
+
+  /**
+   * Fetches a delivered recipient letter via its signed access token (unauthenticated).
+   */
+  getSharedByToken?(token: string): Promise<SharedLetter | null>;
+
+  /**
+   * Breaks the wax seal on a shared recipient letter via its signed access token.
+   */
+  openSharedByToken?(token: string): Promise<SharedLetter>;
 }

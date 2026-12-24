@@ -1,6 +1,11 @@
 import { ICapsuleRepository } from "@/lib/repositories/ICapsuleRepository";
 import { mockApiStore } from "@/lib/mockApiStore";
-import { Letter, CreateLetterInput, UpdateRealityInput } from "@/types/timeecho";
+import {
+  Letter,
+  SharedLetter,
+  CreateLetterInput,
+  UpdateRealityInput,
+} from "@/types/timeecho";
 
 export class MockCapsuleRepository implements ICapsuleRepository {
   async getAll(): Promise<Letter[]> {
@@ -33,5 +38,17 @@ export class MockCapsuleRepository implements ICapsuleRepository {
 
   async delete(id: string): Promise<void> {
     mockApiStore.delete(id);
+  }
+
+  async openLetter(id: string): Promise<Letter> {
+    return mockApiStore.openLetter(id);
+  }
+
+  async getSharedByToken(token: string): Promise<SharedLetter | null> {
+    return mockApiStore.getSharedByToken(token);
+  }
+
+  async openSharedByToken(token: string): Promise<SharedLetter> {
+    return mockApiStore.openSharedByToken(token);
   }
 }

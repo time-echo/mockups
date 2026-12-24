@@ -13,6 +13,10 @@
 export type LetterStatus =
   "pending" | "queued" | "delivered" | "opened" | "archived";
 
+export type LetterViewerRole = "self" | "sender" | "recipient";
+
+export type RecipientMode = "self" | "other";
+
 export type PredictionCategory =
   | "city"
   | "salary"
@@ -107,6 +111,43 @@ export interface Letter {
   questionAnswers?: LetterQuestionAnswer[];
   /** Optional reflection note added after opening the letter */
   note?: string | null;
+  /** Optional third-party recipient email (null/undefined for self-letters) */
+  recipientEmail?: string | null;
+  /** Display name of the recipient when sending to someone else */
+  recipientName?: string | null;
+  /** Display name of the sender when sending to someone else */
+  senderName?: string | null;
+  /** Whether this letter is addressed to another person */
+  isRecipientLetter?: boolean;
+  /** Current viewer's relationship to this letter */
+  viewerRole?: LetterViewerRole;
+  /** Timestamp when an authenticated recipient archived this letter from their Received vault */
+  recipientArchivedAt?: string | null;
+  /** Signed access token for unauthenticated recipient viewing (/letters/shared/[token]) */
+  sharedAccessToken?: string | null;
+}
+
+/**
+ * Public recipient-safe projection returned by signed-link access (/letters/shared/[token]).
+ * Never exposes raw sender or recipient email addresses.
+ */
+export interface SharedLetter {
+  id: string;
+  docketNumber: string;
+  title: string;
+  content: string | null;
+  senderName: string;
+  recipientName: string;
+  scheduledAt: string;
+  deliveredAt: string | null;
+  openedAt: string | null;
+  isWaxBroken: boolean;
+  language: SupportedLanguage;
+  timezone: string;
+  createdAt: string;
+  stampId?: string | null;
+  specialDate?: LetterSpecialDateSummary | null;
+  questionAnswers?: LetterQuestionAnswer[];
 }
 
 export type SpecialDateCategory =
@@ -231,6 +272,9 @@ export interface CreateLetterInput {
   timezone?: string;
   language?: SupportedLanguage;
   stampId?: string | null;
+  recipientEmail?: string;
+  recipientName?: string;
+  senderName?: string;
   emotionalSnapshot?: {
     happinessLevel: number;
     anxietyLevel: number;

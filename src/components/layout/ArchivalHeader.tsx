@@ -9,7 +9,8 @@ import { Globe, Mail, LogIn } from "lucide-react";
 export function ArchivalHeader() {
   const pathname = usePathname();
   const { locale, toggleLocale, capsules, t } = useTimeEcho();
-  const hasLetters = capsules.length > 0;
+  const isSharedRecipientView = pathname.startsWith("/letters/shared");
+  const hasLetters = !isSharedRecipientView && capsules.length > 0;
 
   const handleHowItWorksClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (pathname === "/") {
