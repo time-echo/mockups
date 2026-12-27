@@ -187,15 +187,24 @@ export function useLetterComposer(
 
     if (form.recipientMode === "other") {
       const rName = form.recipientName.trim();
+      const sName = form.senderName.trim();
       const rEmail = form.recipientEmail.trim().toLowerCase();
 
-      if (rName && rName.length > 80) {
+      if (rName && rName.length > 50) {
         errs.recipientName = t("recipient.composer.errors.recipientNameLength");
+      }
+
+      if (sName && sName.length > 50) {
+        errs.senderName = t("recipient.composer.errors.senderNameLength");
       }
 
       if (!rEmail) {
         errs.recipientEmail = t(
           "recipient.composer.errors.recipientEmailRequired",
+        );
+      } else if (rEmail.length > 254) {
+        errs.recipientEmail = t(
+          "recipient.composer.errors.recipientEmailLength",
         );
       } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rEmail)) {
         errs.recipientEmail = t(
