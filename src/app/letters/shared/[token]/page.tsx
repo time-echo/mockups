@@ -2,14 +2,12 @@
 
 import React, { use, useEffect, useState } from "react";
 import Link from "next/link";
-import { celebrate } from "@/lib/confetti";
 import { useTimeEcho } from "@/lib/context/TimeEchoContext";
 import { SharedLetter } from "@/types/timeecho";
 import { formatLocaleDate } from "@/lib/utils";
 import { Stamp, DEFAULT_STAMP_ID } from "@/components/stamps";
 import { SpecialDateAnswersDisplay } from "@/features/special-dates";
 import {
-  Unlock,
   Mail,
   PenTool,
   ArrowLeft,
@@ -27,7 +25,6 @@ export default function SharedLetterPage({ params }: SharedLetterPageProps) {
 
   const [letter, setLetter] = useState<SharedLetter | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isOpening, setIsOpening] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -50,22 +47,6 @@ export default function SharedLetterPage({ params }: SharedLetterPageProps) {
       isMounted = false;
     };
   }, [token, repository]);
-
-  const handleBreakSeal = async () => {
-    if (!repository.openSharedByToken || isOpening) return;
-    setIsOpening(true);
-    try {
-      try {
-        celebrate("reality-submitted");
-      } catch {
-        // Confetti fallback
-      }
-      const opened = await repository.openSharedByToken(token);
-      setLetter(opened);
-    } finally {
-      setIsOpening(false);
-    }
-  };
 
   if (isLoading) {
     return (
@@ -113,70 +94,6 @@ export default function SharedLetterPage({ params }: SharedLetterPageProps) {
     letter.senderName?.trim() || t("recipient.anonymous");
   const recipientDisplayName = letter.recipientName?.trim() || "";
 
-  // State 1: Delivered & Sealed (waiting for recipient to break the wax seal)
-  if (!letter.isWaxBroken || !letter.content) {
-    return (
-      <div className="max-w-xl mx-auto py-10 px-4 font-ui animate-fade-in text-foreground">
-        <div className="paper-sheet rounded-xs border border-crease p-8 sm:p-12 text-center space-y-7 shadow-xs">
-          <div className="space-y-2">
-            <span className="postmark-stamp text-[10px] py-0.5 px-2.5 inline-block">
-              {t("recipient.shared.eyebrow")}
-            </span>
-            <p className="font-letter text-[11px] text-foreground-muted tracking-wider">
-              № {letter.docketNumber}
-            </p>
-          </div>
-
-          <div className="flex items-center justify-center py-2 select-none">
-            <button
-              type="button"
-              onClick={handleBreakSeal}
-              disabled={isOpening}
-              aria-label={t("recipient.shared.breakSealCta")}
-              className="wax-seal w-24 h-24 rounded-full flex items-center justify-center text-on-wax shadow-md cursor-pointer hover:scale-105 active:scale-95 transition-transform"
-            >
-              <Unlock size={34} />
-            </button>
-          </div>
-
-          <div className="space-y-2.5">
-            <h1 className="font-serif-editorial text-3xl font-semibold text-foreground leading-tight">
-              {t("recipient.shared.sealedTitle", {
-                sender: senderDisplayName,
-              })}
-            </h1>
-            <p className="text-xs font-letter text-foreground-muted max-w-md mx-auto leading-relaxed">
-              {t("recipient.shared.sealedSubtitle", {
-                createdDate: formattedCreated,
-                deliveredDate: formattedDelivered,
-              })}
-            </p>
-            <p className="text-[11px] font-letter text-foreground-muted italic">
-              {t("recipient.shared.sealedHint")}
-            </p>
-          </div>
-
-          <div className="pt-4 border-t border-crease flex justify-center">
-            <button
-              type="button"
-              onClick={handleBreakSeal}
-              disabled={isOpening}
-              className="bg-wax hover:bg-wax-hover text-on-wax rounded-xs px-6 min-h-[46px] text-xs font-semibold uppercase tracking-widest font-letter inline-flex items-center justify-center gap-2 shadow-xs cursor-pointer transition-colors"
-            >
-              <Unlock size={15} />
-              <span>
-                {isOpening
-                  ? t("recipient.detail.openingLetter")
-                  : t("recipient.shared.breakSealCta")}
-              </span>
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // State 2: Unsealed & Readable
   return (
     <div className="max-w-3xl mx-auto py-8 px-4 space-y-6 font-ui animate-fade-in text-foreground">
       <article className="paper-sheet rounded-xs border border-crease p-6 sm:p-10 space-y-6 shadow-xs">

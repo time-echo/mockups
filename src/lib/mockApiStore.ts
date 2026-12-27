@@ -336,24 +336,23 @@ class MockApiStore {
   }
 
   private toSharedLetter(letter: Letter): SharedLetter {
-    const isOpened = Boolean(letter.openedAt || letter.isWaxBroken);
     return {
       id: letter.id,
       docketNumber: letter.docketNumber,
       title: letter.title,
-      content: isOpened ? letter.content : null,
+      content: letter.content,
       senderName: letter.senderName || "",
       recipientName: letter.recipientName || "",
       scheduledAt: letter.scheduledAt,
       deliveredAt: letter.deliveredAt ?? null,
-      openedAt: letter.openedAt ?? null,
-      isWaxBroken: isOpened,
+      openedAt: letter.openedAt ?? new Date().toISOString(),
+      isWaxBroken: true,
       language: letter.language,
       timezone: letter.timezone,
       createdAt: letter.createdAt,
       stampId: letter.stampId ?? null,
       specialDate: letter.specialDate ?? null,
-      questionAnswers: isOpened ? letter.questionAnswers : undefined,
+      questionAnswers: letter.questionAnswers,
     };
   }
 
@@ -365,7 +364,9 @@ class MockApiStore {
         item.isRecipientLetter &&
         (item.status === "delivered" || item.status === "opened"),
     );
-    return found ? this.toSharedLetter(found) : null;
+    if (!found) return null;
+    const opened = found.openedAt ? found : this.openLetter(found.id);
+    return this.toSharedLetter(opened);
   }
 
   public openSharedByToken(token: string): SharedLetter {
