@@ -5,11 +5,15 @@ import { CapsuleCard } from "@/features/capsules/components/CapsuleCard";
 import { LetterComposerForm } from "@/features/capsules/components/LetterComposerForm";
 import {
   InspirationPromptLabel,
+  LetterAttachmentsViewer,
+  LetterWysiwygEditor,
   NoteFromTodayCard,
   getInspirationBySlug,
   getRandomInspiration,
   getLocalizedInspirationText,
 } from "@/features/capsules";
+import { getDemoAttachments } from "@/features/capsules/utils/attachmentConstraints";
+import { LetterAttachment } from "@/types/timeecho";
 import { INITIAL_SEEDS } from "@/lib/initialSeeds";
 import { useTimeEcho } from "@/lib/context/TimeEchoContext";
 
@@ -138,4 +142,38 @@ const NoteFromTodayDemo = () => {
 export const NoteFromTodayStory: Story = {
   name: "Note From Today Card",
   render: () => <NoteFromTodayDemo />,
+};
+
+const WysiwygEditorDemo = () => {
+  const [content, setContent] = useState(
+    `<p>Dear future self, 💌</p><p>Remember our afternoon in <b>Alfama</b> while the rain tapped on the window 🌧️?</p><figure data-attachment-id="att-demo-photo-1" data-layout="full"></figure><figure data-attachment-id="att-demo-photo-2" data-layout="inline-left"></figure><p>Right after taking that photo, we sat down for coffee ☕ and wrote down our goals for the year ✨. Hover over any photo or audio to drag & reorder it or switch between full, square, and inline-wrap layouts.</p><figure data-attachment-id="att-demo-audio-1" data-layout="full"></figure><p>Keep writing below, add an emoji 😊, or insert more media right where you are writing.</p>`,
+  );
+  const [attachments, setAttachments] = useState<LetterAttachment[]>(() =>
+    getDemoAttachments(),
+  );
+
+  return (
+    <div className="max-w-3xl mx-auto p-6 paper-sheet rounded-xs border border-crease">
+      <LetterWysiwygEditor
+        value={content}
+        onChange={setContent}
+        attachments={attachments}
+        onAttachmentsChange={setAttachments}
+      />
+    </div>
+  );
+};
+
+export const AttachmentUploaderStory: Story = {
+  name: "WYSIWYG Letter Editor with Inline Media",
+  render: () => <WysiwygEditorDemo />,
+};
+
+export const LetterAttachmentsViewerStory: Story = {
+  name: "Multimedia Attachments Viewer (Opened Letter)",
+  render: () => (
+    <div className="max-w-3xl mx-auto p-6">
+      <LetterAttachmentsViewer attachments={getDemoAttachments()} />
+    </div>
+  ),
 };

@@ -25,6 +25,23 @@ export type { InspirationPromptLabelProps } from "./components/InspirationPrompt
 export { NoteFromTodayCard } from "./components/NoteFromTodayCard";
 export type { NoteFromTodayCardProps } from "./components/NoteFromTodayCard";
 
+export { AttachmentUploader } from "./components/AttachmentUploader";
+export type { AttachmentUploaderProps } from "./components/AttachmentUploader";
+
+export {
+  LetterWysiwygEditor,
+  stripHtmlToPlainText,
+} from "./components/LetterWysiwygEditor";
+export type { LetterWysiwygEditorProps } from "./components/LetterWysiwygEditor";
+
+export {
+  LetterAttachmentsViewer,
+  LetterRichContent,
+  SealedAttachmentsBadge,
+  getUnreferencedAttachments,
+} from "./components/LetterAttachmentsViewer";
+export type { LetterAttachmentsViewerProps } from "./components/LetterAttachmentsViewer";
+
 export {
   INSPIRATIONS,
   getInspirationBySlug,

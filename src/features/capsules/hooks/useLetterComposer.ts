@@ -5,10 +5,12 @@ import { useTimeEcho } from "@/lib/context/TimeEchoContext";
 import {
   CreateLetterInput,
   Letter,
+  LetterAttachment,
   PredictionCategory,
   RecipientMode,
   SupportedLanguage,
 } from "@/types/timeecho";
+import { stripHtmlToPlainText } from "../components/LetterWysiwygEditor";
 
 export type HorizonPreset = "6m" | "1y" | "3y" | "5y" | "custom";
 
@@ -34,6 +36,7 @@ export interface LetterComposerState {
     prediction: string;
   }>;
   stampId?: string | null;
+  attachments: LetterAttachment[];
 }
 
 function getMinCustomDate(): string {
@@ -79,6 +82,7 @@ const DEFAULT_STATE: LetterComposerState = {
   language: "es",
   timezone: "UTC",
   stampId: null,
+  attachments: [],
   emotionalSnapshot: {
     happinessLevel: null,
     anxietyLevel: null,
@@ -172,9 +176,10 @@ export function useLetterComposer(
       errs.title = t("composer.errors.titleLength");
     }
 
-    if (!form.content.trim()) {
+    const plainContent = stripHtmlToPlainText(form.content);
+    if (!plainContent) {
       errs.content = t("composer.errors.contentRequired");
-    } else if (form.content.trim().length < 10) {
+    } else if (plainContent.length < 10) {
       errs.content = t("composer.errors.contentLength");
     }
 
@@ -306,6 +311,7 @@ export function useLetterComposer(
               }
             : {}),
           predictions: validPredictions,
+          attachments: form.attachments,
           ...overrides,
         };
 

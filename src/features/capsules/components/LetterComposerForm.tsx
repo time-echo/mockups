@@ -35,6 +35,10 @@ import {
 } from "@/features/special-dates";
 import { InspirationPromptLabel } from "./InspirationPromptLabel";
 import {
+  LetterWysiwygEditor,
+  stripHtmlToPlainText,
+} from "./LetterWysiwygEditor";
+import {
   getInspirationBySlug,
   getRandomInspiration,
   getLocalizedInspirationText,
@@ -136,6 +140,7 @@ export function LetterComposerForm({
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
   const [isStampPickerOpen, setIsStampPickerOpen] = useState(false);
   const [selectedPromptId, setSelectedPromptId] = useState<string | null>(null);
+  const [isUploadingAttachments, setIsUploadingAttachments] = useState(false);
   const contentTextareaRef = useRef<HTMLTextAreaElement>(null);
 
   const selectedPrompt = getInspirationBySlug(selectedPromptId);
@@ -618,11 +623,13 @@ export function LetterComposerForm({
                   onRemove={handleRemovePrompt}
                 />
               )}
-              <textarea
+              <LetterWysiwygEditor
                 id="letter_content_area"
-                ref={contentTextareaRef}
                 value={form.content}
-                onChange={(e) => setField("content", e.target.value)}
+                onChange={(next) => setField("content", next)}
+                attachments={form.attachments}
+                onAttachmentsChange={(next) => setField("attachments", next)}
+                onUploadingChange={setIsUploadingAttachments}
                 placeholder={
                   selectedPrompt
                     ? ""
@@ -631,13 +638,9 @@ export function LetterComposerForm({
                         ? t("recipient.composer.contentPlaceholder")
                         : t("letters.content_placeholder_form"))
                 }
-                rows={15}
-                minLength={80}
-                maxLength={2000}
-                className="w-full p-5 sm:p-6 rounded-xs bg-transparent border border-crease font-letter text-sm leading-loose text-foreground placeholder:text-foreground-muted/40 focus:border-wax focus:outline-none transition-all shadow-inner"
-                required
-                aria-required="true"
-                aria-describedby="char_counter"
+                minHeightClass="min-h-[280px]"
+                hasError={Boolean(hasAttemptedSubmit && validationErrors.content)}
+                ariaDescribedBy="char_counter"
               />
               <div
                 className="flex justify-between items-center text-[11px] font-letter text-foreground-muted pt-1"
@@ -653,7 +656,7 @@ export function LetterComposerForm({
                 </span>
                 <span id="char_counter">
                   {t("letters.min_chars_progress", {
-                    count: form.content.length,
+                    count: stripHtmlToPlainText(form.content).length,
                   })}
                 </span>
               </div>
@@ -1033,10 +1036,10 @@ export function LetterComposerForm({
             <div className="pt-2">
               <button
                 type="submit"
-                disabled={isSubmitting || isSealing}
+                disabled={isSubmitting || isSealing || isUploadingAttachments}
                 className={cn(
                   "btn bg-wax hover:bg-wax-hover text-on-wax rounded-xs py-3.5 px-6 text-xs font-semibold tracking-widest uppercase border-none cursor-pointer w-full min-h-[46px] shadow-xs font-letter inline-flex items-center justify-center gap-2 transition-colors",
-                  (isSubmitting || isSealing) &&
+                  (isSubmitting || isSealing || isUploadingAttachments) &&
                     "opacity-70 cursor-not-allowed",
                 )}
               >

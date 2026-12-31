@@ -1,4 +1,5 @@
 import { Letter } from "@/types/timeecho";
+import { getDemoAttachments } from "@/features/capsules/utils/attachmentConstraints";
 
 /**
  * 📜 Initial Seed Dossiers for TimeEcho Standalone Vault
@@ -490,6 +491,7 @@ No predictions and no scales this time—just a reminder to pause, breathe, and 
     stampId: "morning-coffee",
     emotionalSnapshot: null,
     predictions: [],
+    attachments: getDemoAttachments(),
   },
 
   // --------------------------------------------------------------------------
@@ -580,16 +582,14 @@ Juan`,
     id: "capsule-received-unopened-2026",
     docketNumber: "TE-00704",
     title: "A quiet note from our autumn in Lisbon",
-    content: `Dear friend,
-
-I wrote this at the corner table of that little bakery near Alfama while the rain tapped on the window. You were telling me about the project you were finally going to start, and your eyes lit up in a way I didn't want either of us to forget.
-
-By the time this arrives in your inbox, a whole year will have passed. I hope you kept going on the days it felt slow, and that you still take your coffee unhurried.
-
-Call me when you break the seal—I want to hear everything.
-
-Warmly,
-Elena`,
+    content: `<p>Dear friend, 💌</p>
+<p>I wrote this at the corner table of that little bakery near <b>Alfama</b> while the rain tapped on the window 🌧️. You were telling me about the project you were finally going to start, and your eyes lit up in a way I didn't want either of us to forget.</p>
+<figure data-attachment-id="att-demo-photo-1" data-layout="full"></figure>
+<figure data-attachment-id="att-demo-photo-2" data-layout="inline-left"></figure>
+<p>By the time this arrives in your inbox, a whole year will have passed ✨. I hope you kept going on the days it felt slow, and that you still take your coffee unhurried ☕. Remember how we promised to measure the year not just by milestones, but by quiet mornings like this one.</p>
+<p>I recorded a quick note right before sealing the envelope—press play when you have a quiet minute:</p>
+<figure data-attachment-id="att-demo-audio-1" data-layout="full"></figure>
+<p>Call me when you read this—I want to hear everything ❤️.<br />Warmly,<br />Elena</p>`,
     email: "elena.vargas@example.com",
     recipientEmail: "future.self@timeecho.internal",
     recipientName: "Juan",
@@ -614,6 +614,7 @@ Elena`,
     stampId: "morning-coffee",
     emotionalSnapshot: null,
     predictions: [],
+    attachments: getDemoAttachments(),
   },
 
   // --------------------------------------------------------------------------
