@@ -21,7 +21,7 @@
     "next-intl": "^4.17.2",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "tailwind-merge": "^3.7.1"
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@chromatic-com/storybook": "latest",
