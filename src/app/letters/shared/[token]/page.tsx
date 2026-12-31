@@ -8,6 +8,11 @@ import { formatLocaleDate } from "@/lib/utils";
 import { Stamp, DEFAULT_STAMP_ID } from "@/components/stamps";
 import { SpecialDateAnswersDisplay } from "@/features/special-dates";
 import {
+  LetterAttachmentsViewer,
+  LetterRichContent,
+  getUnreferencedAttachments,
+} from "@/features/capsules";
+import {
   Mail,
   PenTool,
   ArrowLeft,
@@ -147,10 +152,22 @@ export default function SharedLetterPage({ params }: SharedLetterPageProps) {
           </div>
         </div>
 
-        <div className="font-letter text-sm sm:text-base leading-loose text-foreground whitespace-pre-wrap">
-          {letter.content}
-        </div>
+        <LetterRichContent
+          content={letter.content}
+          attachments={letter.attachments}
+          className="font-letter text-sm sm:text-base leading-loose text-foreground"
+        />
       </article>
+
+      {getUnreferencedAttachments(letter.content, letter.attachments).length >
+        0 && (
+        <LetterAttachmentsViewer
+          attachments={getUnreferencedAttachments(
+            letter.content,
+            letter.attachments,
+          )}
+        />
+      )}
 
       {letter.questionAnswers && letter.questionAnswers.length > 0 && (
         <SpecialDateAnswersDisplay

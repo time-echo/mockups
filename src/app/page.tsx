@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useTimeEcho } from "@/lib/context/TimeEchoContext";
 import {
+  LetterAttachment,
   PredictionCategory,
   RecipientMode,
   SpecialDateItem,
@@ -31,6 +32,8 @@ import { Slider } from "@/components/ui/Slider";
 import { SocialProof } from "@/features/landing/components/SocialProof";
 import {
   InspirationPromptLabel,
+  LetterWysiwygEditor,
+  stripHtmlToPlainText,
   getInspirationBySlug,
   getRandomInspiration,
   getLocalizedInspirationText,
@@ -82,6 +85,8 @@ export default function HomePage({
   }, []);
 
   const [content, setContent] = useState("");
+  const [attachments, setAttachments] = useState<LetterAttachment[]>([]);
+  const [isUploadingAttachments, setIsUploadingAttachments] = useState(false);
   const [email, setEmail] = useState("");
   const [recipientMode, setRecipientMode] = useState<RecipientMode>(
     initialRecipientMode,
@@ -170,15 +175,16 @@ export default function HomePage({
     e.preventDefault();
     setHasAttemptedSubmit(true);
 
-    const words = content.trim()
-      ? content.trim().split(/\s+/).filter(Boolean)
+    const plainContent = stripHtmlToPlainText(content);
+    const words = plainContent
+      ? plainContent.split(/\s+/).filter(Boolean)
       : [];
     if (
       words.some((w) => w.length > 45) ||
       words.length < 10 ||
-      content.trim().length < 80
+      plainContent.length < 80
     ) {
-      contentTextareaRef.current?.focus();
+      document.getElementById("landing-content")?.focus();
       return;
     }
 
@@ -259,6 +265,7 @@ export default function HomePage({
             }
           : {}),
         predictions: predictionsList,
+        attachments,
       });
 
       router.push(`/letters/success?id=${encodeURIComponent(createdLetter.id)}`);
@@ -267,12 +274,13 @@ export default function HomePage({
     }
   };
 
-  const charCount = content.length;
-  const contentWords = content.trim()
-    ? content.trim().split(/\s+/).filter(Boolean)
+  const plainContent = stripHtmlToPlainText(content);
+  const charCount = plainContent.length;
+  const contentWords = plainContent
+    ? plainContent.split(/\s+/).filter(Boolean)
     : [];
   const contentError = (() => {
-    if (!content.trim()) {
+    if (!plainContent) {
       return t("composer.errors.contentRequired");
     }
     if (contentWords.some((w) => w.length > 45)) {
@@ -281,7 +289,7 @@ export default function HomePage({
     if (contentWords.length < 10) {
       return t("composer.errors.contentMinWords");
     }
-    if (content.trim().length < 80) {
+    if (plainContent.length < 80) {
       return t("landing.minCharsError");
     }
     return null;
@@ -522,11 +530,13 @@ export default function HomePage({
                   onRemove={() => setSelectedPromptId(null)}
                 />
               )}
-              <textarea
+              <LetterWysiwygEditor
                 id="landing-content"
-                ref={contentTextareaRef}
                 value={content}
-                onChange={(e) => setContent(e.target.value)}
+                onChange={setContent}
+                attachments={attachments}
+                onAttachmentsChange={setAttachments}
+                onUploadingChange={setIsUploadingAttachments}
                 placeholder={
                   selectedPrompt
                     ? ""
@@ -536,21 +546,13 @@ export default function HomePage({
                           horizon: letterPlaceholderHorizon,
                         })
                 }
-                rows={7}
-                maxLength={2000}
-                required
-                aria-invalid={showContentError}
-                aria-describedby={
+                minHeightClass="min-h-[190px]"
+                hasError={showContentError}
+                ariaDescribedBy={
                   showContentError
                     ? "landing-content-error landing-content-counter"
                     : "landing-content-counter"
                 }
-                className={cn(
-                  "w-full p-4 sm:p-5 border rounded-xs font-letter text-base sm:text-sm leading-loose text-foreground placeholder:text-foreground-muted focus:outline-none transition-all shadow-inner bg-transparent",
-                  showContentError
-                    ? "border-wax bg-wax/5 focus:border-wax"
-                    : "border-crease focus:border-wax",
-                )}
               />
               <div className="h-0.5 w-full bg-crease/60" aria-hidden="true">
                 <div
@@ -910,7 +912,7 @@ export default function HomePage({
                       />
                       <button
                         type="submit"
-                        disabled={isSubmitting}
+                        disabled={isSubmitting || isUploadingAttachments}
                         className={cn(
                           "bg-wax hover:bg-wax-hover text-on-wax rounded-xs px-6 py-3 text-xs font-semibold tracking-widest uppercase font-letter inline-flex items-center justify-center gap-2 border-none shadow-xs shrink-0 min-h-[44px] cursor-pointer transition-colors",
                           isSubmitting && "opacity-60 cursor-not-allowed",

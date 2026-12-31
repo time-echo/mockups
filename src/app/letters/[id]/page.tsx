@@ -22,7 +22,12 @@ import {
 import { cn, formatLocaleDate } from "@/lib/utils";
 import { Stamp, DEFAULT_STAMP_ID } from "@/components/stamps";
 import { SpecialDateAnswersDisplay } from "@/features/special-dates";
-import { NoteFromTodayCard } from "@/features/capsules";
+import {
+  LetterAttachmentsViewer,
+  LetterRichContent,
+  NoteFromTodayCard,
+  getUnreferencedAttachments,
+} from "@/features/capsules";
 
 interface LetterPageProps {
   params: Promise<{ id: string }>;
@@ -479,10 +484,22 @@ export default function LetterDetailPage({ params }: LetterPageProps) {
             </div>
           </div>
 
-          <div className="font-letter text-sm sm:text-base leading-loose text-foreground whitespace-pre-wrap">
-            {letter.content}
-          </div>
+          <LetterRichContent
+            content={letter.content}
+            attachments={letter.attachments}
+            className="font-letter text-sm sm:text-base leading-loose text-foreground"
+          />
         </article>
+
+        {getUnreferencedAttachments(letter.content, letter.attachments).length >
+          0 && (
+          <LetterAttachmentsViewer
+            attachments={getUnreferencedAttachments(
+              letter.content,
+              letter.attachments,
+            )}
+          />
+        )}
 
         {letter.questionAnswers && letter.questionAnswers.length > 0 && (
           <SpecialDateAnswersDisplay
@@ -883,9 +900,23 @@ export default function LetterDetailPage({ params }: LetterPageProps) {
               </div>
             </div>
 
-            <article className="p-5 sm:p-6 border border-crease rounded-xs bg-transparent text-foreground/90 min-h-[300px] whitespace-pre-wrap break-words select-text font-letter text-sm leading-loose shadow-inner">
-              {letter.content}
+            <article className="p-5 sm:p-6 border border-crease rounded-xs bg-transparent text-foreground/90 min-h-[300px] select-text font-letter text-sm leading-loose shadow-inner">
+              <LetterRichContent
+                content={letter.content}
+                attachments={letter.attachments}
+              />
             </article>
+
+            {getUnreferencedAttachments(letter.content, letter.attachments)
+              .length > 0 && (
+              <LetterAttachmentsViewer
+                attachments={getUnreferencedAttachments(
+                  letter.content,
+                  letter.attachments,
+                )}
+                className="border-t border-crease shadow-none"
+              />
+            )}
 
             <div className="pt-4 border-t border-crease flex justify-between items-center text-xs font-letter">
               <Link
@@ -976,7 +1007,11 @@ export default function LetterDetailPage({ params }: LetterPageProps) {
             </div>
           )}
 
-          {letter.questionAnswers && letter.questionAnswers.length > 0 && (
+          {letter.attachments && letter.attachments.length > 0 && (
+          <LetterAttachmentsViewer attachments={letter.attachments} />
+        )}
+
+        {letter.questionAnswers && letter.questionAnswers.length > 0 && (
             <SpecialDateAnswersDisplay
               specialDate={letter.specialDate}
               questionAnswers={letter.questionAnswers}

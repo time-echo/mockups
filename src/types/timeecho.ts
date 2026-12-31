@@ -17,6 +17,20 @@ export type LetterViewerRole = "self" | "sender" | "recipient";
 
 export type RecipientMode = "self" | "other";
 
+export type AttachmentCategory = "image" | "video" | "audio";
+
+export interface LetterAttachment {
+  id: string;
+  filename: string;
+  contentType: string;
+  category: AttachmentCategory;
+  byteSize: number;
+  url: string;
+  thumbnailUrl?: string;
+  durationSeconds?: number;
+  createdAt?: string;
+}
+
 export type PredictionCategory =
   | "city"
   | "salary"
@@ -125,6 +139,8 @@ export interface Letter {
   recipientArchivedAt?: string | null;
   /** Signed access token for unauthenticated recipient viewing (/letters/shared/[token]) */
   sharedAccessToken?: string | null;
+  /** Optional multimedia attachments (max 5 photos, 1 video, 1 audio) */
+  attachments?: LetterAttachment[];
 }
 
 /**
@@ -148,6 +164,7 @@ export interface SharedLetter {
   stampId?: string | null;
   specialDate?: LetterSpecialDateSummary | null;
   questionAnswers?: LetterQuestionAnswer[];
+  attachments?: LetterAttachment[];
 }
 
 export type SpecialDateCategory =
@@ -286,6 +303,7 @@ export interface CreateLetterInput {
   }>;
   specialDate?: LetterSpecialDateSummary | null;
   questionAnswers?: LetterQuestionAnswerInput[];
+  attachments?: LetterAttachment[];
 }
 
 export interface UpdateRealityPredictionInput {

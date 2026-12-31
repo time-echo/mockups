@@ -141,6 +141,7 @@ class MockApiStore {
         id: `qa-${Date.now()}-${index + 1}`,
         ...qa,
       })),
+      attachments: input.attachments ? [...input.attachments] : [],
     };
 
     this.letters.unshift(newLetter);
@@ -353,6 +354,7 @@ class MockApiStore {
       stampId: letter.stampId ?? null,
       specialDate: letter.specialDate ?? null,
       questionAnswers: letter.questionAnswers,
+      attachments: letter.attachments,
     };
   }
 
